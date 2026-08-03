@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Tienda - Publicidad Studio</title>
+  <!-- PWA Metadata -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Studio Publicidad">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen pb-12 flex flex-col items-center p-4">
+
+  <!-- Header -->
+  <header class="w-full max-w-md my-4 text-center">
+    <h1 class="text-2xl font-bold text-indigo-400">🛍️ Studio Publicitario</h1>
+    <p class="text-xs text-slate-400 mt-1">Generador de Prompts para Imágenes Comerciales</p>
+  </header>
+
+  <!-- Form Container -->
+  <main class="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl space-y-4">
+    
+    <!-- Nombre del producto -->
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre del producto *</label>
+      <input type="text" id="prodNombre" placeholder="Ej: Cereal Zucaritas, Shampoo Sedal, Cuchara de metal"
+        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500 transition">
+    </div>
+
+    <!-- Campo Fecha Vencimiento (Divergente / Dinámico) -->
+    <div id="campoVencimiento" class="hidden transition-all">
+      <label class="block text-xs font-semibold text-amber-400 mb-1">🗓️ Fecha de Vencimiento (Comestible / Cuidado Personal)</label>
+      <input type="date" id="prodVencimiento"
+        class="w-full bg-slate-900 border border-amber-500/50 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+    </div>
+
+    <!-- Toggle manual de vencimiento por si acaso -->
+    <div class="flex items-center gap-2">
+      <input type="checkbox" id="checkPerecedero" class="rounded border-slate-700 bg-slate-900 text-indigo-500 focus:ring-0">
+      <label for="checkPerecedero" class="text-xs text-slate-400 cursor-pointer">¿Tiene fecha de caducidad?</label>
+    </div>
+
+    <!-- Precio / Promoción -->
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">Precio o Promoción *</label>
+      <input type="text" id="prodPrecio" placeholder="Ej: $35.00 ó 3x2 en botanas"
+        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500 transition">
+    </div>
+
+    <!-- Piezas en existencia -->
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">Piezas en existencia</label>
+      <input type="number" id="prodExistencia" placeholder="Ej: 15"
+        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500 transition">
+    </div>
+
+    <!-- Subir Imagen / Cámara -->
+    <div>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">Foto del producto (Galería o Cámara)</label>
+      <div class="relative border-2 border-dashed border-slate-700 rounded-lg p-4 text-center hover:border-indigo-500 transition bg-slate-900/50">
+        <input type="file" id="prodFoto" accept="image/*" capture="environment" class="hidden">
+        <label for="prodFoto" class="cursor-pointer flex flex-col items-center gap-1">
+          <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          <span class="text-xs text-slate-300 font-medium">Tocar para tomar foto o elegir de la galería</span>
+        </label>
+        <div id="previewContainer" class="mt-2 hidden">
+          <img id="imgPreview" class="h-24 mx-auto rounded border border-slate-700 object-cover">
+          <p id="fotoNombre" class="text-[10px] text-slate-400 mt-1"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón Generar -->
+    <button onclick="generarPrompt()"
+      class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-lg shadow-lg shadow-indigo-600/30 active:scale-95 transition">
+      ⚡ Generar Prompt Publicitario
+    </button>
+  </main>
+
+  <!-- Output Modal / Box -->
+  <section id="outputSection" class="w-full max-w-md mt-6 bg-slate-800 border border-indigo-500/30 rounded-2xl p-5 hidden space-y-3">
+    <div class="flex justify-between items-center">
+      <h2 class="text-sm font-bold text-indigo-400">📋 Tu Prompt listo:</h2>
+      <button onclick="copiarPrompt()" class="bg-indigo-600/20 text-indigo-300 text-xs px-2.5 py-1 rounded border border-indigo-500/40 hover:bg-indigo-600 hover:text-white transition">Copiar</button>
+    </div>
+    
+    <textarea id="promptResult" rows="6" readonly
+      class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs text-slate-300 focus:outline-none font-mono"></textarea>
+
+    <!-- Botón directo para enviar por WhatsApp -->
+    <button onclick="enviarWhatsApp()"
+      class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-lg shadow-lg shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+      Enviar por WhatsApp
+    </button>
+  </section>
+
+  <!-- Script Logic -->
+  <script>
+    const palabrasClave = ['leche', 'yogurt', 'yogur', 'cereal', 'jabon', 'jabón', 'shampoo', 'champu', 'champú', 'queso', 'crema', 'jamón', 'jamon', 'galletas', 'pan', 'comida', 'jugo', 'refresco', 'bebida', 'detergente', 'suavizante'];
+    const numeroWhatsApp = '522217709192'; // Código de país México (+52) + número
+
+    const nombreInput = document.getElementById('prodNombre');
+    const campoVencimiento = document.getElementById('campoVencimiento');
+    const checkPerecedero = document.getElementById('checkPerecedero');
+    const fotoInput = document.getElementById('prodFoto');
+    const previewContainer = document.getElementById('previewContainer');
+    const imgPreview = document.getElementById('imgPreview');
+    const fotoNombre = document.getElementById('fotoNombre');
+
+    nombreInput.addEventListener('input', (e) => {
+      const val = e.target.value.toLowerCase();
+      const requiere = palabrasClave.some(p => val.includes(p));
+      if (requiere) {
+        campoVencimiento.classList.remove('hidden');
+        checkPerecedero.checked = true;
+      } else if (!checkPerecedero.checked) {
+        campoVencimiento.classList.add('hidden');
+      }
+    });
+
+    checkPerecedero.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        campoVencimiento.classList.remove('hidden');
+      } else {
+        campoVencimiento.classList.add('hidden');
+      }
+    });
+
+    fotoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          imgPreview.src = evt.target.result;
+          fotoNombre.textContent = file.name;
+          previewContainer.classList.remove('hidden');
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function generarPrompt() {
+      const nombre = nombreInput.value.trim();
+      const precio = document.getElementById('prodPrecio').value.trim();
+      const existencia = document.getElementById('prodExistencia').value.trim();
+      const vencimiento = document.getElementById('prodVencimiento').value;
+      const tieneFoto = fotoInput.files.length > 0;
+
+      if (!nombre || !precio) {
+        alert('Por favor ingresa al menos el Nombre del producto y el Precio/Promoción.');
+        return;
+      }
+
+      let promptText = `Hola colega, genera una imagen publicitaria profesional de alta calidad para mi tienda con la siguiente información:\n\n`;
+      promptText += `• Producto: ${nombre}\n`;
+      promptText += `• Oferta/Precio: ${precio}\n`;
+      
+      if (existencia) {
+        promptText += `• Stock disponible: ${existencia} piezas\n`;
+      }
+
+      if (checkPerecedero.checked && vencimiento) {
+        promptText += `• Fecha de vencimiento: ${vencimiento}\n`;
+      }
+
+      if (tieneFoto) {
+        promptText += `• [Nota: Te enviaré adjunta la foto real del producto para que la tomes como referencia visual]\n`;
+      }
+
+      promptText += `\nInstrucciones de diseño: Diseña una foto publicitaria atractiva, con iluminación de estudio, fondo comercial limpio y colores acordes al producto. Resalta la oferta "${precio}" de forma clara y llamativa.`;
+
+      document.getElementById('promptResult').value = promptText;
+      document.getElementById('outputSection').classList.remove('hidden');
+      document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copiarPrompt() {
+      const txt = document.getElementById('promptResult');
+      txt.select();
+      navigator.clipboard.writeText(txt.value);
+      alert('¡Prompt copiado al portapapeles!');
+    }
+
+    function enviarWhatsApp() {
+      const promptText = document.getElementById('promptResult').value;
+      const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(promptText)}`;
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
