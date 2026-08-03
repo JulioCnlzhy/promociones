@@ -3,166 +3,183 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Tienda - Publicidad Studio</title>
+  <title>Mi Tienda - Publicidad Studio (Estilo NETO)</title>
   <!-- PWA Metadata -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Studio Publicidad">
+  <meta name="apple-mobile-web-app-title" content="Studio NETO">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .promo-card.selected {
-      border-color: #6366f1 !important;
-      background-color: rgba(99, 102, 241, 0.15) !important;
-      box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+      border-color: #f97316 !important;
+      background-color: #fff7ed !important;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.3);
+      transform: translateY(-2px);
     }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen pb-12 flex flex-col items-center p-4">
+<body class="bg-gradient-to-b from-blue-950 via-blue-900 to-slate-900 text-slate-100 min-h-screen pb-12 flex flex-col items-center p-4">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none transition-all duration-300 opacity-0 translate-y-[-20px]">
+    <div id="toastContent" class="bg-slate-900 text-white border border-orange-500 rounded-xl p-4 shadow-2xl flex items-center gap-3 text-xs font-semibold">
+      <span id="toastIcon" class="text-lg">ℹ️</span>
+      <span id="toastMessage" class="flex-1">Notificación</span>
+    </div>
+  </div>
 
   <!-- Header -->
   <header class="w-full max-w-md my-4 text-center">
-    <h1 class="text-2xl font-bold text-indigo-400">🛍️ Studio Publicitario</h1>
-    <p class="text-xs text-slate-400 mt-1">Generador de Prompts Comercial para Imágenes AI</p>
+    <div class="inline-flex items-center gap-2 bg-orange-500 text-white text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full mb-2 shadow-md">
+      ⚡ Tiendas NETO Style
+    </div>
+    <h1 class="text-2xl font-black text-white drop-shadow-md">🛍️ Promociones Neto</h1>
+    <p class="text-xs text-blue-200 mt-1">Generador de Prompts Comercial para Imágenes AI para Neto</p>
     
     <!-- Botón para Instalar App / Acceso Directo -->
     <button id="btnInstalarApp" onclick="instalarApp()"
-      class="mt-3 bg-indigo-600/30 border border-indigo-500/50 hover:bg-indigo-600/60 text-indigo-200 font-medium text-xs px-4 py-2 rounded-full inline-flex items-center gap-2 shadow-lg transition active:scale-95">
+      class="mt-3 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs px-4 py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-orange-500/30 transition active:scale-95 border border-orange-400">
       <span>📲</span> <span>Crear Acceso Directo / Instalar App</span>
     </button>
   </header>
 
   <!-- Form Container -->
-  <main class="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-xl space-y-5">
+  <main class="w-full max-w-md bg-white text-slate-800 border border-slate-200 rounded-3xl p-5 shadow-2xl space-y-5">
     
     <!-- 1. Nombre del producto -->
     <div>
-      <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre del producto *</label>
+      <label class="block text-xs font-bold text-blue-950 mb-1">Nombre del producto *</label>
       <input type="text" id="prodNombre" placeholder="Ej: Coca-Cola 600ml, Sabritas 3x2, Shampoo Sedal"
-        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500 transition">
+        class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
     </div>
 
-    <!-- 2. TIPO DE PROMOCIÓN / ESTILO VISUAL (NUEVO) -->
+    <!-- 2. TIPO DE PROMOCIÓN / ESTILO VISUAL -->
     <div>
-      <label class="block text-xs font-semibold text-indigo-300 mb-2">🎨 Tipo de Promoción / Estilo Visual *</label>
-      <div class="grid grid-cols-2 gap-2" id="gridPromociones">
+      <label class="block text-xs font-bold text-orange-600 mb-2 flex items-center gap-1">
+        <span>🎨</span> <span>Tipo de Promoción / Estilo Visual *</span>
+      </label>
+      <div class="grid grid-cols-2 gap-2.5" id="gridPromociones">
         
         <!-- Coca / Bebidas -->
         <button type="button" onclick="seleccionarEstilo(this, 'coca')"
-          class="promo-card selected flex flex-col items-start p-3 bg-slate-900 border border-slate-700 rounded-xl text-left hover:border-red-500 transition">
-          <span class="text-lg mb-1">🥤</span>
-          <span class="text-xs font-bold text-red-400">Coca / Bebida Hielo</span>
-          <span class="text-[10px] text-slate-400">Refrescante, condensación, rojo y frío</span>
+          class="promo-card selected flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-red-500 transition">
+          <span class="text-xl mb-1">🥤</span>
+          <span class="text-xs font-bold text-red-600">Coca / Bebida Hielo</span>
+          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Refrescante, condensación, rojo y frío</span>
         </button>
 
         <!-- Botanero / Fiesta -->
         <button type="button" onclick="seleccionarEstilo(this, 'botanero')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-900 border border-slate-700 rounded-xl text-left hover:border-amber-500 transition">
-          <span class="text-lg mb-1">🍿</span>
-          <span class="text-xs font-bold text-amber-400">Botanero / 3x2</span>
-          <span class="text-[10px] text-slate-400">Vibrante, fiesta, botanas, cálido</span>
+          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-amber-500 transition">
+          <span class="text-xl mb-1">🍿</span>
+          <span class="text-xs font-bold text-amber-600">Botanero / 3x2</span>
+          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Vibrante, fiesta, botanas, cálido</span>
         </button>
 
         <!-- Frescura Lácteos -->
         <button type="button" onclick="seleccionarEstilo(this, 'frescura')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-900 border border-slate-700 rounded-xl text-left hover:border-cyan-500 transition">
-          <span class="text-lg mb-1">🥛</span>
-          <span class="text-xs font-bold text-cyan-400">Lácteos & Frescura</span>
-          <span class="text-[10px] text-slate-400">Limpio, azul/blanco, natural</span>
+          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-cyan-600 transition">
+          <span class="text-xl mb-1">🥛</span>
+          <span class="text-xs font-bold text-cyan-600">Lácteos & Frescura</span>
+          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Limpio, azul/blanco, natural</span>
         </button>
 
         <!-- Cuidado Personal -->
         <button type="button" onclick="seleccionarEstilo(this, 'estudio')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-900 border border-slate-700 rounded-xl text-left hover:border-emerald-500 transition">
-          <span class="text-lg mb-1">🧼</span>
-          <span class="text-xs font-bold text-emerald-400">Higiene / Premium</span>
-          <span class="text-[10px] text-slate-400">Estudio elegante, destellos, suave</span>
+          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-emerald-600 transition">
+          <span class="text-xl mb-1">🧼</span>
+          <span class="text-xs font-bold text-emerald-600">Higiene / Premium</span>
+          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Estudio elegante, destellos, suave</span>
         </button>
 
         <!-- Remate / Neón -->
         <button type="button" onclick="seleccionarEstilo(this, 'remate')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-900 border border-slate-700 rounded-xl text-left hover:border-fuchsia-500 transition">
-          <span class="text-lg mb-1">⚡</span>
-          <span class="text-xs font-bold text-fuchsia-400">Remate Relámpago</span>
-          <span class="text-[10px] text-slate-400">Colores neón, ofertas gigantes</span>
+          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-fuchsia-600 transition">
+          <span class="text-xl mb-1">⚡</span>
+          <span class="text-xs font-bold text-fuchsia-600">Remate Relámpago</span>
+          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Colores neón, ofertas gigantes</span>
         </button>
 
         <!-- Abarrotes Clásico -->
         <button type="button" onclick="seleccionarEstilo(this, 'clasico')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-900 border border-slate-700 rounded-xl text-left hover:border-slate-500 transition">
-          <span class="text-lg mb-1">🏷️</span>
-          <span class="text-xs font-bold text-slate-300">Abarrotes / Súper</span>
-          <span class="text-[10px] text-slate-400">Comercial clásico, muy claro</span>
+          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-blue-600 transition">
+          <span class="text-xl mb-1">🏷️</span>
+          <span class="text-xs font-bold text-blue-900">Abarrotes NETO</span>
+          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Comercial clásico, muy claro</span>
         </button>
 
       </div>
     </div>
 
     <!-- 3. Campo Fecha Vencimiento (Divergente / Dinámico) -->
-    <div id="campoVencimiento" class="hidden transition-all">
-      <label class="block text-xs font-semibold text-amber-400 mb-1">🗓️ Fecha de Vencimiento (Comestible / Cuidado Personal)</label>
+    <div id="campoVencimiento" class="hidden transition-all bg-amber-50 p-3 rounded-xl border border-amber-200">
+      <label class="block text-xs font-bold text-amber-800 mb-1">🗓️ Fecha de Vencimiento (Comestible / Cuidado Personal)</label>
       <input type="date" id="prodVencimiento"
-        class="w-full bg-slate-900 border border-amber-500/50 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+        class="w-full bg-white border border-amber-300 rounded-lg p-2.5 text-sm text-slate-800 focus:outline-none focus:border-amber-500">
     </div>
 
     <!-- Toggle manual de vencimiento -->
     <div class="flex items-center gap-2">
-      <input type="checkbox" id="checkPerecedero" class="rounded border-slate-700 bg-slate-900 text-indigo-500 focus:ring-0">
-      <label for="checkPerecedero" class="text-xs text-slate-400 cursor-pointer">¿Tiene fecha de caducidad?</label>
+      <input type="checkbox" id="checkPerecedero" class="w-4 h-4 rounded border-slate-300 text-orange-500 focus:ring-orange-400">
+      <label for="checkPerecedero" class="text-xs font-medium text-slate-600 cursor-pointer">¿Tiene fecha de caducidad?</label>
     </div>
 
     <!-- 4. Precio / Promoción -->
     <div>
-      <label class="block text-xs font-semibold text-slate-300 mb-1">Precio o Promoción *</label>
+      <label class="block text-xs font-bold text-blue-950 mb-1">Precio o Promoción *</label>
       <input type="text" id="prodPrecio" placeholder="Ej: $18.00 ó 3x2 en botanas"
-        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500 transition">
+        class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
     </div>
 
     <!-- 5. Piezas en existencia -->
     <div>
-      <label class="block text-xs font-semibold text-slate-300 mb-1">Piezas en existencia</label>
+      <label class="block text-xs font-bold text-blue-950 mb-1">Piezas en existencia</label>
       <input type="number" id="prodExistencia" placeholder="Ej: 24"
-        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500 transition">
+        class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
     </div>
 
     <!-- 6. Subir Imagen / Cámara -->
     <div>
-      <label class="block text-xs font-semibold text-slate-300 mb-1">Foto del producto (Galería o Cámara)</label>
-      <div class="relative border-2 border-dashed border-slate-700 rounded-lg p-4 text-center hover:border-indigo-500 transition bg-slate-900/50">
+      <label class="block text-xs font-bold text-blue-950 mb-1">Foto del producto (Galería o Cámara)</label>
+      <div class="relative border-2 border-dashed border-blue-200 rounded-xl p-4 text-center hover:border-orange-500 transition bg-blue-50/50">
         <input type="file" id="prodFoto" accept="image/*" class="hidden">
-        <label for="prodFoto" class="cursor-pointer flex flex-col items-center gap-1">
-          <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-          <span class="text-xs text-slate-300 font-medium">Tocar para tomar foto o elegir de la galería</span>
+        <label for="prodFoto" class="cursor-pointer flex flex-col items-center gap-1.5">
+          <div class="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          </div>
+          <span class="text-xs text-blue-950 font-bold">Tocar para tomar foto o elegir de la galería</span>
+          <span class="text-[10px] text-slate-500">Muestra ambas opciones en Android/iOS</span>
         </label>
-        <div id="previewContainer" class="mt-2 hidden">
-          <img id="imgPreview" class="h-24 mx-auto rounded border border-slate-700 object-cover">
-          <p id="fotoNombre" class="text-[10px] text-slate-400 mt-1"></p>
+        <div id="previewContainer" class="mt-3 hidden">
+          <img id="imgPreview" class="h-28 mx-auto rounded-lg border-2 border-orange-400 object-cover shadow-md">
+          <p id="fotoNombre" class="text-[10px] text-slate-500 font-medium mt-1.5"></p>
         </div>
       </div>
     </div>
 
     <!-- Botón Generar -->
     <button onclick="generarPrompt()"
-      class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 active:scale-95 transition">
-      ⚡ Generar Prompt Publicitario
+      class="w-full bg-orange-500 hover:bg-orange-600 text-white font-black py-4 rounded-xl shadow-lg shadow-orange-500/30 active:scale-95 transition text-sm tracking-wide">
+      ⚡ GENERAR PROMPT PUBLICITARIO
     </button>
   </main>
 
-  <!-- Output Modal / Box -->
-  <section id="outputSection" class="w-full max-w-md mt-6 bg-slate-800 border border-indigo-500/30 rounded-2xl p-5 hidden space-y-3">
+  <!-- Output Section -->
+  <section id="outputSection" class="w-full max-w-md mt-6 bg-white border border-slate-200 rounded-3xl p-5 hidden space-y-3 shadow-2xl">
     <div class="flex justify-between items-center">
-      <h2 class="text-sm font-bold text-indigo-400">📋 Tu Prompt listo:</h2>
-      <button onclick="copiarPrompt()" class="bg-indigo-600/20 text-indigo-300 text-xs px-2.5 py-1 rounded border border-indigo-500/40 hover:bg-indigo-600 hover:text-white transition">Copiar</button>
+      <h2 class="text-xs font-bold text-blue-950 uppercase tracking-wider">📋 Tu Prompt listo:</h2>
+      <button onclick="copiarPrompt()" class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-600 hover:text-white transition">Copiar</button>
     </div>
     
     <textarea id="promptResult" rows="7" readonly
-      class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-xs text-slate-300 focus:outline-none font-mono"></textarea>
+      class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-orange-300 focus:outline-none font-mono"></textarea>
 
     <!-- Botón directo para enviar por WhatsApp -->
     <button onclick="enviarWhatsApp()"
-      class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-2">
+      class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-2 text-sm">
       <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
       Enviar por WhatsApp
     </button>
@@ -176,33 +193,46 @@
     let estiloSeleccionado = 'coca';
     let deferredPrompt = null;
 
-    // Registrar evento de instalación PWA (Android / Chrome / Edge)
+    // Toast Notification helper (replaces alert)
+    function mostrarToast(mensaje, icono = 'ℹ️') {
+      const container = document.getElementById('toastContainer');
+      const msg = document.getElementById('toastMessage');
+      const icn = document.getElementById('toastIcon');
+      
+      msg.textContent = mensaje;
+      icn.textContent = icono;
+
+      container.classList.remove('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+      
+      setTimeout(() => {
+        container.classList.add('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+      }, 4000);
+    }
+
+    // Registrar evento de instalación PWA
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       const btn = document.getElementById('btnInstalarApp');
       if (btn) {
-        btn.classList.remove('bg-indigo-600/30');
-        btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-400', 'animate-pulse');
+        btn.classList.add('animate-bounce', 'bg-emerald-600', 'hover:bg-emerald-500');
       }
     });
 
     async function instalarApp() {
       if (deferredPrompt) {
-        // En Android/Chrome abre la ventana nativa de instalación automáticamente
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === 'accepted') {
-          console.log('El usuario instaló la aplicación');
+          mostrarToast('¡Gracias por instalar la App!', '✅');
         }
         deferredPrompt = null;
       } else {
-        // En iOS (Safari) o navegadores que restringen el prompt automático
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
         if (isIOS) {
-          alert('📲 Para agregar a la pantalla de inicio en iPhone/iPad:\n\n1. Toca el botón "Compartir" (ícono 📤 en Safari abajo).\n2. Elige "Agregar al inicio" (Add to Home Screen) ➕.');
+          mostrarToast('📲 Para iPhone: Toca "Compartir" (📤 en Safari) y selecciona "Agregar al inicio" ➕', '📱');
         } else {
-          alert('📲 Para agregar a la pantalla de inicio:\n\nSi tu navegador no abrió la ventana automática, toca el menú de 3 puntos (⋮) arriba a la derecha y selecciona "Instalar aplicación" o "Agregar a la pantalla principal".');
+          mostrarToast('📲 En tu navegador toca el menú de 3 puntos (⋮) y selecciona "Instalar aplicación"', '📱');
         }
       }
     }
@@ -213,7 +243,7 @@
       frescura: "Estilo ultra limpio para lácteos y productos frescos: Fondo blanco suave con tonos azul pastel, ondas o salpicaduras suaves de frescura, sensación de calidad del campo y saludabilidad.",
       estudio: "Estilo comercial elegante tipo producto de cuidado personal: Luz de estudio fotográfico suave y difusa, fondo neutro con sombras sutiles, destellos higiénicos y apariencia premium de alta gama.",
       remate: "Estilo de alto impacto visual para remates relámpago: Cartel promocional vibrante con luces neón, tonos fuego/fucsia, etiquetas de descuento gigantes y sentido de oportunidad imperdible.",
-      clasico: "Estilo anuncio tradicional de supermercado: Fotografía de producto nítida sobre mostrador impecable, iluminación comercial brillante, enfoque total en la etiqueta y claridad en la oferta."
+      clasico: "Estilo anuncio comercial directo tipo Súper NETO: Fotografía de producto nítida sobre mostrador impecable, iluminación comercial brillante en azul rey y naranja, enfoque total en la etiqueta y claridad en la oferta."
     };
 
     const nombreInput = document.getElementById('prodNombre');
@@ -270,7 +300,7 @@
       const tieneFoto = fotoInput.files.length > 0;
 
       if (!nombre || !precio) {
-        alert('Por favor ingresa al menos el Nombre del producto y el Precio/Promoción.');
+        mostrarToast('Ingresa el Nombre del producto y la Oferta/Precio.', '⚠️');
         return;
       }
 
@@ -296,13 +326,14 @@
       document.getElementById('promptResult').value = promptText;
       document.getElementById('outputSection').classList.remove('hidden');
       document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+      mostrarToast('¡Prompt generado con éxito!', '✨');
     }
 
     function copiarPrompt() {
       const txt = document.getElementById('promptResult');
       txt.select();
       navigator.clipboard.writeText(txt.value);
-      alert('¡Prompt copiado al portapapeles!');
+      mostrarToast('¡Prompt copiado al portapapeles!', '📋');
     }
 
     function enviarWhatsApp() {
