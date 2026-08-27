@@ -1,346 +1,2679 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Tienda - Publicidad Studio (Estilo NETO)</title>
-  <!-- PWA Metadata -->
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1e3a8a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Studio NETO">
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    .promo-card.selected {
-      border-color: #f97316 !important;
-      background-color: #fff7ed !important;
-      box-shadow: 0 0 12px rgba(249, 115, 22, 0.3);
-      transform: translateY(-2px);
-    }
-  </style>
-</head>
-<body class="bg-gradient-to-b from-blue-950 via-blue-900 to-slate-900 text-slate-100 min-h-screen pb-12 flex flex-col items-center p-4">
-
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-sm pointer-events-none transition-all duration-300 opacity-0 translate-y-[-20px]">
-    <div id="toastContent" class="bg-slate-900 text-white border border-orange-500 rounded-xl p-4 shadow-2xl flex items-center gap-3 text-xs font-semibold">
-      <span id="toastIcon" class="text-lg">ℹ️</span>
-      <span id="toastMessage" class="flex-1">Notificación</span>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="w-full max-w-md my-4 text-center">
-    <div class="inline-flex items-center gap-2 bg-orange-500 text-white text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full mb-2 shadow-md">
-      ⚡ Tiendas NETO Style
-    </div>
-    <h1 class="text-2xl font-black text-white drop-shadow-md">🛍️ Promociones Neto</h1>
-    <p class="text-xs text-blue-200 mt-1">Generador de Prompts Comercial para Imágenes AI para Neto</p>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NETO Inventario - Sistema Completo</title>
     
-    <!-- Botón para Instalar App / Acceso Directo -->
-    <button id="btnInstalarApp" onclick="instalarApp()"
-      class="mt-3 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs px-4 py-2.5 rounded-full inline-flex items-center gap-2 shadow-lg shadow-orange-500/30 transition active:scale-95 border border-orange-400">
-      <span>📲</span> <span>Crear Acceso Directo / Instalar App</span>
-    </button>
-  </header>
-
-  <!-- Form Container -->
-  <main class="w-full max-w-md bg-white text-slate-800 border border-slate-200 rounded-3xl p-5 shadow-2xl space-y-5">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NETO Inventario">
     
-    <!-- 1. Nombre del producto -->
-    <div>
-      <label class="block text-xs font-bold text-blue-950 mb-1">Nombre del producto *</label>
-      <input type="text" id="prodNombre" placeholder="Ej: Coca-Cola 600ml, Sabritas 3x2, Shampoo Sedal"
-        class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
-    </div>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- jsPDF para generar PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- jspdf-autotable para tablas en PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        /* ========== ESTILOS COMPLETOS ========== */
+        * { box-sizing: border-box; }
+        body {
+            background: #0f172a;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        .neto-dark { background: #0f172a; }
+        .neto-card { background: #1e293b; border: 1px solid #334155; }
+        .neto-input {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #ffffff;
+            transition: all 0.2s ease;
+        }
+        .neto-input:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+        }
+        .neto-input::placeholder { color: #94a3b8; }
 
-    <!-- 2. TIPO DE PROMOCIÓN / ESTILO VISUAL -->
-    <div>
-      <label class="block text-xs font-bold text-orange-600 mb-2 flex items-center gap-1">
-        <span>🎨</span> <span>Tipo de Promoción / Estilo Visual *</span>
-      </label>
-      <div class="grid grid-cols-2 gap-2.5" id="gridPromociones">
+        .barcode-input {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 2px solid #334155;
+            color: #000000 !important;
+            font-size: 0.875rem;
+            margin-top: 8px;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .barcode-input:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3);
+        }
+        .barcode-input::placeholder { color: #94a3b8; font-weight: 400; }
         
-        <!-- Coca / Bebidas -->
-        <button type="button" onclick="seleccionarEstilo(this, 'coca')"
-          class="promo-card selected flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-red-500 transition">
-          <span class="text-xl mb-1">🥤</span>
-          <span class="text-xs font-bold text-red-600">Coca / Bebida Hielo</span>
-          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Refrescante, condensación, rojo y frío</span>
-        </button>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ea580c; }
 
-        <!-- Botanero / Fiesta -->
-        <button type="button" onclick="seleccionarEstilo(this, 'botanero')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-amber-500 transition">
-          <span class="text-xl mb-1">🍿</span>
-          <span class="text-xs font-bold text-amber-600">Botanero / 3x2</span>
-          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Vibrante, fiesta, botanas, cálido</span>
-        </button>
+        .header {
+            background: #0f172a;
+            padding: 12px 16px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .header h1 { color: #f97316; font-size: 1.3rem; font-weight: 900; margin: 0; }
+        .header .subtitle { color: #94a3b8; font-size: 0.65rem; margin: 2px 0 0; }
 
-        <!-- Frescura Lácteos -->
-        <button type="button" onclick="seleccionarEstilo(this, 'frescura')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-cyan-600 transition">
-          <span class="text-xl mb-1">🥛</span>
-          <span class="text-xs font-bold text-cyan-600">Lácteos & Frescura</span>
-          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Limpio, azul/blanco, natural</span>
-        </button>
+        .screen {
+            display: none;
+            padding: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+        }
+        .screen.active { display: block; }
 
-        <!-- Cuidado Personal -->
-        <button type="button" onclick="seleccionarEstilo(this, 'estudio')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-emerald-600 transition">
-          <span class="text-xl mb-1">🧼</span>
-          <span class="text-xs font-bold text-emerald-600">Higiene / Premium</span>
-          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Estudio elegante, destellos, suave</span>
-        </button>
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+            text-align: center;
+            color: #ffffff;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #1e3a8a; }
+        .btn-primary:hover { background: #1e40af; }
+        .btn-orange { background: #f97316; }
+        .btn-orange:hover { background: #ea580c; }
+        .btn-success { background: #16a34a; }
+        .btn-success:hover { background: #15803d; }
+        .btn-danger { background: #dc2626; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-secondary { background: #334155; }
+        .btn-secondary:hover { background: #475569; }
+        .btn-back {
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            padding: 6px 0;
+            justify-content: flex-start;
+            width: auto;
+            margin-bottom: 8px;
+        }
+        .btn-back:hover { color: #f97316; }
+        .btn-purple { background: #7c3aed; }
+        .btn-purple:hover { background: #6d28d9; }
+        .btn-yellow { background: #d97706; }
+        .btn-yellow:hover { background: #b45309; }
+        .btn-pink { background: #db2777; }
+        .btn-pink:hover { background: #be185d; }
+        .btn-teal { background: #0d9488; }
+        .btn-teal:hover { background: #0f766e; }
 
-        <!-- Remate / Neón -->
-        <button type="button" onclick="seleccionarEstilo(this, 'remate')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-fuchsia-600 transition">
-          <span class="text-xl mb-1">⚡</span>
-          <span class="text-xs font-bold text-fuchsia-600">Remate Relámpago</span>
-          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Colores neón, ofertas gigantes</span>
-        </button>
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .card-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+        .card-title span i { margin-right: 6px; color: #f97316; }
+        .count-badge {
+            background: #f97316;
+            color: #ffffff;
+            font-size: 0.6rem;
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+        .barcode-badge {
+            background: #1e293b;
+            color: #94a3b8;
+            font-size: 0.55rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+        }
 
-        <!-- Abarrotes Clásico -->
-        <button type="button" onclick="seleccionarEstilo(this, 'clasico')"
-          class="promo-card flex flex-col items-start p-3 bg-slate-50 border border-slate-200 rounded-2xl text-left hover:border-blue-600 transition">
-          <span class="text-xl mb-1">🏷️</span>
-          <span class="text-xs font-bold text-blue-900">Abarrotes NETO</span>
-          <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Comercial clásico, muy claro</span>
-        </button>
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        .form-group label i { margin-right: 4px; color: #f97316; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #ffffff;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+        }
+        .form-group input::placeholder { color: #475569; }
+        .form-group select option { background: #1e293b; color: #ffffff; }
 
-      </div>
+        .scan-area {
+            background: #0f172a;
+            border: 2px dashed #334155;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 10px;
+        }
+        .scan-area:hover { border-color: #f97316; }
+        .scan-area-orange { border-color: #f97316; background: #1e293b; }
+        .scan-area-purple { border-color: #7c3aed; background: #1e1b2b; }
+        .scan-icon { font-size: 1.3rem; color: #f97316; display: block; margin-bottom: 4px; }
+        .scan-hint { color: #94a3b8; font-size: 0.65rem; display: block; }
+
+        .scrollable { max-height: 250px; overflow-y: auto; }
+        .empty-message { color: #475569; text-align: center; padding: 16px 0; font-size: 0.75rem; }
+
+        .list-item {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffffff;
+            font-size: 0.75rem;
+        }
+        .list-item .item-info { flex: 1; min-width: 0; }
+        .list-item .item-name { font-weight: 600; color: #ffffff; font-size: 0.75rem; }
+        .list-item .item-detail { color: #94a3b8; font-size: 0.6rem; }
+        .list-item .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+        .list-item .item-actions button {
+            background: transparent;
+            border: none;
+            color: #475569;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            font-size: 0.7rem;
+        }
+        .list-item .item-actions button:hover { background: #1e293b; color: #ffffff; }
+        .list-item .item-actions .delete-btn:hover { color: #ef4444; }
+        .list-item .item-actions .edit-btn:hover { color: #f97316; }
+
+        .main-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .menu-item {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .menu-item:hover { border-color: #f97316; transform: translateY(-2px); }
+        .menu-item:active { transform: scale(0.97); }
+        .menu-item .icon { font-size: 1.2rem; display: block; margin-bottom: 4px; }
+        .menu-item .label { font-size: 0.6rem; font-weight: 600; display: block; }
+        .menu-item.full-width { grid-column: 1 / -1; }
+        .menu-item.orange .label { color: #f97316; }
+        .menu-item.orange .icon { color: #f97316; }
+        .menu-item.green .label { color: #4ade80; }
+        .menu-item.green .icon { color: #4ade80; }
+        .menu-item.purple .label { color: #a78bfa; }
+        .menu-item.purple .icon { color: #a78bfa; }
+        .menu-item.red .label { color: #f87171; }
+        .menu-item.red .icon { color: #f87171; }
+        .menu-item.teal .label { color: #2dd4bf; }
+        .menu-item.teal .icon { color: #2dd4bf; }
+        .badge-count {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #f97316;
+            color: #ffffff;
+            font-size: 0.5rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 16px;
+        }
+
+        .user-welcome {
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            background: #0f172a;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+
+        .tab-container {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            min-width: 50px;
+        }
+        .tab-btn.active { background: #f97316; color: #ffffff; border-color: #f97316; }
+        .tab-btn:hover:not(.active) { border-color: #f97316; color: #ffffff; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .stat-card {
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        .stat-card .stat-icon { font-size: 1rem; margin-bottom: 2px; }
+        .stat-card .stat-number { font-size: 1.1rem; font-weight: 900; color: #ffffff; }
+        .stat-card .stat-label { font-size: 0.55rem; color: #94a3b8; }
+        .stat-card.blue .stat-icon { color: #60a5fa; }
+        .stat-card.orange .stat-icon { color: #f97316; }
+        .stat-card.green .stat-icon { color: #4ade80; }
+        .stat-card.purple .stat-icon { color: #a78bfa; }
+        .stat-card.red .stat-icon { color: #f87171; }
+
+        .btn-finalizar {
+            margin-top: 12px;
+            background: #16a34a;
+            color: #ffffff;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+        }
+        .btn-finalizar:hover { background: #15803d; }
+        .btn-finalizar:active { transform: scale(0.97); }
+
+        #screen-login {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        #screen-login.active { display: flex; }
+        .login-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+        }
+        .login-card .logo { font-size: 2.5rem; margin-bottom: 6px; }
+        .login-card h2 { color: #f97316; font-size: 1.3rem; font-weight: 900; margin: 0 0 2px; }
+        .login-card p { color: #94a3b8; font-size: 0.7rem; margin: 0 0 16px; }
+        .login-card .form-group { text-align: left; }
+        .login-card .form-group label { color: #94a3b8; font-size: 0.7rem; }
+        .login-card .form-group input { color: #ffffff; }
+        .login-card .form-group input::placeholder { color: #475569; }
+        .login-error { color: #ef4444; font-size: 0.7rem; margin-top: 6px; display: none; }
+        .login-error.show { display: block; }
+
+        .img-result-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            background: #0f172a;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            border: 1px solid #1e293b;
+            flex-wrap: wrap;
+        }
+        .img-result-item .status {
+            font-size: 0.6rem;
+            font-weight: 600;
+            margin-left: auto;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .img-result-item .status.success { color: #4ade80; background: #064e3b; }
+        .img-result-item .status.error { color: #ef4444; background: #7f1d1d; }
+        .img-result-item .status.pending { color: #f97316; background: #451a03; }
+        .img-result-item .status.ocr { color: #a78bfa; background: #2e1a4a; }
+        .img-result-item .codigo-leido {
+            color: #ffffff;
+            font-family: monospace;
+            font-size: 0.65rem;
+            background: #1e293b;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .img-result-item .producto-nombre {
+            color: #4ade80;
+            font-size: 0.65rem;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        #toastContainer {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            width: 90%;
+            max-width: 380px;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+        #toastContainer.show { opacity: 1; }
+        #toastContent {
+            background: #1e293b;
+            border: 1px solid #f97316;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        }
+        #toastIcon { font-size: 1rem; color: #f97316; }
+        #toastMessage { color: #ffffff; font-size: 0.75rem; flex: 1; }
+
+        .hidden { display: none !important; }
+
+        .progress-bar-container {
+            background: #1e293b;
+            border-radius: 6px;
+            height: 6px;
+            margin: 6px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background: #f97316;
+            height: 100%;
+            width: 0%;
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+        .progress-text { color: #94a3b8; font-size: 0.65rem; text-align: center; }
+
+        .producto-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: #0f172a;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            border-left: 3px solid transparent;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .producto-item .nombre { color: #ffffff; font-size: 0.7rem; font-weight: 500; flex: 1; min-width: 80px; }
+        .producto-item .cantidad { color: #94a3b8; font-size: 0.65rem; }
+        .producto-item .input-cantidad {
+            width: 55px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #ffffff;
+            text-align: center;
+            font-size: 0.7rem;
+        }
+        .producto-item .input-cantidad:focus { outline: none; border-color: #f97316; }
+        .producto-item .input-costo {
+            width: 70px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #ffffff;
+            text-align: center;
+            font-size: 0.7rem;
+        }
+        .producto-item .input-costo:focus { outline: none; border-color: #f97316; }
+        .producto-item .diferencia {
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 60px;
+            text-align: right;
+        }
+        .producto-item .diferencia.positiva { color: #4ade80; }
+        .producto-item .diferencia.negativa { color: #f87171; }
+        .producto-item .diferencia.cero { color: #94a3b8; }
+
+        .resultado-ocr {
+            background: #0f172a;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin: 4px 0;
+            border-left: 3px solid #7c3aed;
+            width: 100%;
+        }
+        .resultado-ocr .texto-extraido {
+            color: #94a3b8;
+            font-size: 0.6rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* Modal de edición */
+        .edit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .edit-modal .modal-content {
+            background: #1e293b;
+            border-radius: 14px;
+            padding: 20px;
+            max-width: 380px;
+            width: 100%;
+            border: 1px solid #f97316;
+        }
+        .edit-modal .modal-content h3 {
+            color: #f97316;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .edit-modal .modal-content .producto-nombre-modal {
+            color: #ffffff;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-bottom: 12px;
+            padding: 6px;
+            background: #0f172a;
+            border-radius: 6px;
+        }
+        .edit-modal .modal-content .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .edit-modal .modal-content .input-group label {
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .edit-modal .modal-content .input-group input {
+            width: 100px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #ffffff;
+            font-size: 1rem;
+            text-align: center;
+            font-weight: 700;
+        }
+        .edit-modal .modal-content .input-group input:focus {
+            outline: none;
+            border-color: #f97316;
+        }
+        .edit-modal .modal-content .btn-group-modal {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .edit-modal .modal-content .btn-group-modal .btn { flex: 1; }
+
+        /* Recordatorio */
+        .recordatorio {
+            background: #1e293b;
+            border: 1px solid #f97316;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .recordatorio .icono { font-size: 1.2rem; color: #f97316; }
+        .recordatorio .mensaje { color: #ffffff; font-size: 0.7rem; flex: 1; }
+        .recordatorio .btn-cerrar {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .recordatorio .btn-cerrar:hover { color: #ffffff; }
+
+        .resumen-totales {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            border: 1px solid #334155;
+        }
+        .resumen-totales .fila {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            font-size: 0.7rem;
+            border-bottom: 1px solid #1e293b;
+        }
+        .resumen-totales .fila:last-child { border-bottom: none; }
+        .resumen-totales .fila .label { color: #94a3b8; }
+        .resumen-totales .fila .valor { color: #ffffff; font-weight: 700; }
+        .resumen-totales .fila .valor.positiva { color: #4ade80; }
+        .resumen-totales .fila .valor.negativa { color: #f87171; }
+        .resumen-totales .fila.total { border-top: 2px solid #f97316; padding-top: 6px; margin-top: 4px; }
+        .resumen-totales .fila.total .label { color: #f97316; font-weight: 700; }
+        .resumen-totales .fila.total .valor { color: #f97316; font-size: 0.9rem; }
+
+        /* Scroll suave */
+        .smooth-scroll { scroll-behavior: smooth; }
+
+        @media (max-width: 400px) {
+            .main-menu { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .menu-item { padding: 10px 6px; }
+            .menu-item .icon { font-size: 1rem; }
+            .menu-item .label { font-size: 0.55rem; }
+            .stats-grid { gap: 4px; }
+            .stat-card { padding: 8px; }
+            .stat-card .stat-number { font-size: 0.9rem; }
+            .login-card { padding: 20px 16px; }
+            .tab-btn { font-size: 0.55rem; padding: 6px 4px; }
+            .img-result-item { flex-direction: column; align-items: flex-start; }
+            .img-result-item .status { margin-left: 0; }
+            .edit-modal .modal-content { padding: 16px; }
+            .producto-item { flex-direction: column; align-items: stretch; }
+            .producto-item .nombre { min-width: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========================================== -->
+<!-- TOAST NOTIFICATION                         -->
+<!-- ========================================== -->
+<div id="toastContainer">
+    <div id="toastContent">
+        <span id="toastIcon">ℹ️</span>
+        <span id="toastMessage">Notificación</span>
     </div>
+</div>
 
-    <!-- 3. Campo Fecha Vencimiento (Divergente / Dinámico) -->
-    <div id="campoVencimiento" class="hidden transition-all bg-amber-50 p-3 rounded-xl border border-amber-200">
-      <label class="block text-xs font-bold text-amber-800 mb-1">🗓️ Fecha de Vencimiento (Comestible / Cuidado Personal)</label>
-      <input type="date" id="prodVencimiento"
-        class="w-full bg-white border border-amber-300 rounded-lg p-2.5 text-sm text-slate-800 focus:outline-none focus:border-amber-500">
-    </div>
-
-    <!-- Toggle manual de vencimiento -->
-    <div class="flex items-center gap-2">
-      <input type="checkbox" id="checkPerecedero" class="w-4 h-4 rounded border-slate-300 text-orange-500 focus:ring-orange-400">
-      <label for="checkPerecedero" class="text-xs font-medium text-slate-600 cursor-pointer">¿Tiene fecha de caducidad?</label>
-    </div>
-
-    <!-- 4. Precio / Promoción -->
-    <div>
-      <label class="block text-xs font-bold text-blue-950 mb-1">Precio o Promoción *</label>
-      <input type="text" id="prodPrecio" placeholder="Ej: $18.00 ó 3x2 en botanas"
-        class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
-    </div>
-
-    <!-- 5. Piezas en existencia -->
-    <div>
-      <label class="block text-xs font-bold text-blue-950 mb-1">Piezas en existencia</label>
-      <input type="number" id="prodExistencia" placeholder="Ej: 24"
-        class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-800 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition">
-    </div>
-
-    <!-- 6. Subir Imagen / Cámara -->
-    <div>
-      <label class="block text-xs font-bold text-blue-950 mb-1">Foto del producto (Galería o Cámara)</label>
-      <div class="relative border-2 border-dashed border-blue-200 rounded-xl p-4 text-center hover:border-orange-500 transition bg-blue-50/50">
-        <input type="file" id="prodFoto" accept="image/*" class="hidden">
-        <label for="prodFoto" class="cursor-pointer flex flex-col items-center gap-1.5">
-          <div class="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-          </div>
-          <span class="text-xs text-blue-950 font-bold">Tocar para tomar foto o elegir de la galería</span>
-          <span class="text-[10px] text-slate-500">Muestra ambas opciones en Android/iOS</span>
-        </label>
-        <div id="previewContainer" class="mt-3 hidden">
-          <img id="imgPreview" class="h-28 mx-auto rounded-lg border-2 border-orange-400 object-cover shadow-md">
-          <p id="fotoNombre" class="text-[10px] text-slate-500 font-medium mt-1.5"></p>
+<!-- ========================================== -->
+<!-- PANTALLA DE LOGIN                         -->
+<!-- ========================================== -->
+<section id="screen-login" class="screen active">
+    <div class="login-card">
+        <div class="logo">📦</div>
+        <h2>NETO Inventario</h2>
+        <p>Ingresa tu código de empleado</p>
+        
+        <div class="form-group">
+            <label><i class="fas fa-id-badge"></i> Código de Empleado</label>
+            <input type="text" id="login-codigo" placeholder="Ej: 1230011" autocomplete="off" />
         </div>
-      </div>
+        
+        <button class="btn btn-orange" onclick="window.iniciarSesion()">
+            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+        </button>
+        
+        <div id="login-error" class="login-error">
+            <i class="fas fa-exclamation-circle"></i> Código incorrecto. Intenta de nuevo.
+        </div>
     </div>
+</section>
 
-    <!-- Botón Generar -->
-    <button onclick="generarPrompt()"
-      class="w-full bg-orange-500 hover:bg-orange-600 text-white font-black py-4 rounded-xl shadow-lg shadow-orange-500/30 active:scale-95 transition text-sm tracking-wide">
-      ⚡ GENERAR PROMPT PUBLICITARIO
-    </button>
-  </main>
+<!-- ========================================== -->
+<!-- CONTENIDO PRINCIPAL                        -->
+<!-- ========================================== -->
+<div id="app-content" style="display:none;">
 
-  <!-- Output Section -->
-  <section id="outputSection" class="w-full max-w-md mt-6 bg-white border border-slate-200 rounded-3xl p-5 hidden space-y-3 shadow-2xl">
-    <div class="flex justify-between items-center">
-      <h2 class="text-xs font-bold text-blue-950 uppercase tracking-wider">📋 Tu Prompt listo:</h2>
-      <button onclick="copiarPrompt()" class="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-lg border border-blue-200 hover:bg-blue-600 hover:text-white transition">Copiar</button>
+<header class="header">
+    <h1>📦 NETO Inventario</h1>
+    <p class="subtitle" id="header-usuario">🔍 Bienvenido</p>
+</header>
+
+<div class="container" id="mainContainer">
+    <!-- PANTALLA DE INICIO -->
+    <section id="screen-home" class="screen active">
+        <div id="welcome-message" class="user-welcome">👋 Bienvenido</div>
+        
+        <!-- Recordatorio -->
+        <div id="recordatorio-container"></div>
+        
+        <div class="main-menu">
+            <div class="menu-item orange" onclick="window.showScreen('promociones')">
+                <span class="icon">🏷️</span>
+                <span class="label">Promociones</span>
+                <span class="badge-count" id="badge-promo">0</span>
+            </div>
+            <div class="menu-item red" onclick="window.showScreen('caducidades')">
+                <span class="icon">⏰</span>
+                <span class="label">Caducidades</span>
+                <span class="badge-count" id="badge-cad">0</span>
+            </div>
+            <div class="menu-item orange" onclick="window.showScreen('ciclicos')">
+                <span class="icon">🔄</span>
+                <span class="label">Conteo Cíclico</span>
+            </div>
+            <div class="menu-item purple" onclick="window.showScreen('inventario')">
+                <span class="icon">📊</span>
+                <span class="label">Inventario</span>
+                <span class="badge-count" id="badge-inv">0</span>
+            </div>
+            <div class="menu-item teal" onclick="window.showScreen('aleatorio')">
+                <span class="icon">🎲</span>
+                <span class="label">21 Aleatorios</span>
+            </div>
+            <div class="menu-item green" onclick="window.showScreen('visual')">
+                <span class="icon">👁️</span>
+                <span class="label">Visualización</span>
+            </div>
+        </div>
+        
+        <button class="btn btn-orange btn-scan" onclick="window.activarEscaneo()" style="margin-top:8px;">
+            <i class="fas fa-camera"></i> Escanear Código de Barras
+        </button>
+        
+        <button id="btnInstalarApp" onclick="window.instalarApp()"
+            class="btn btn-secondary" style="margin-top:6px;">
+            <i class="fas fa-download"></i> Instalar App
+        </button>
+        
+        <button onclick="window.cerrarSesion()"
+            class="btn btn-danger" style="margin-top:6px;">
+            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+        </button>
+    </section>
+
+    <!-- PANTALLA: PROMOCIONES -->
+    <section id="screen-promociones" class="screen">
+        <button class="btn btn-back" onclick="window.showScreen('home')">
+            <i class="fas fa-arrow-left"></i> Volver
+        </button>
+        
+        <div class="card">
+            <div class="card-title"><span><i class="fas fa-tags"></i> Promociones</span></div>
+            <div class="form-group">
+                <label><i class="fas fa-tag"></i> Nombre del producto</label>
+                <input type="text" id="prodNombre" placeholder="Nombre del producto" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-dollar-sign"></i> Precio/Promoción</label>
+                <input type="text" id="prodPrecio" placeholder="Ej: $18.00 ó 3x2" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-box"></i> Existencia</label>
+                <input type="number" id="prodExistencia" placeholder="Cantidad" value="1" />
+            </div>
+            <button class="btn btn-orange" onclick="window.guardarPromocion()">
+                <i class="fas fa-save"></i> Guardar Promoción
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-list"></i> Promociones Guardadas</span>
+                <span id="promo-count" class="count-badge">0</span>
+            </div>
+            <div id="promo-lista" class="scrollable">
+                <p class="empty-message">No hay promociones guardadas</p>
+            </div>
+            <button class="btn btn-success" onclick="window.generarPDFPromociones()" style="margin-top:8px;">
+                <i class="fas fa-file-pdf"></i> Generar PDF
+            </button>
+        </div>
+    </section>
+
+    <!-- PANTALLA: CADUCIDADES -->
+    <section id="screen-caducidades" class="screen">
+        <button class="btn btn-back" onclick="window.showScreen('home')">
+            <i class="fas fa-arrow-left"></i> Volver
+        </button>
+        
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-clock"></i> Registrar Caducidad</span>
+                <span class="barcode-badge"><i class="fas fa-barcode"></i> Código</span>
+            </div>
+            
+            <div class="scan-area" onclick="window.activarEscaneoParaCaducidad()">
+                <i class="fas fa-camera scan-icon"></i>
+                <span class="scan-hint">Toca para escanear código de barras</span>
+                <input type="text" id="cad-codigo" placeholder="Código detectado" class="barcode-input" readonly />
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-tag"></i> Nombre del Producto</label>
+                <input type="text" id="cad-nombre" placeholder="Nombre del producto" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-calendar-alt"></i> Fecha de Caducidad</label>
+                <input type="date" id="cad-fecha" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-box"></i> Cantidad</label>
+                <input type="number" id="cad-cantidad" placeholder="Cantidad" value="1" min="1" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-dollar-sign"></i> Costo por unidad</label>
+                <input type="number" id="cad-costo" placeholder="Costo $0.00" step="0.01" value="0" />
+            </div>
+            <button class="btn btn-primary" onclick="window.guardarCaducidad()">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-list"></i> Productos por Caducar</span>
+                <span id="cad-count" class="count-badge">0</span>
+            </div>
+            <div id="cad-lista" class="scrollable">
+                <p class="empty-message">No hay productos registrados</p>
+            </div>
+            <div id="cad-resumen" class="resumen-totales" style="display:none;"></div>
+            <button class="btn btn-success" onclick="window.generarPDFCaducidades()" style="margin-top:8px;">
+                <i class="fas fa-file-pdf"></i> Generar PDF
+            </button>
+            <button class="btn btn-danger" onclick="window.limpiarCaducidades()" style="margin-top:4px;">
+                <i class="fas fa-trash"></i> Limpiar Todo
+            </button>
+        </div>
+    </section>
+
+    <!-- PANTALLA: CICLICOS -->
+    <section id="screen-ciclicos" class="screen">
+        <button class="btn btn-back" onclick="window.showScreen('home')">
+            <i class="fas fa-arrow-left"></i> Volver
+        </button>
+        
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-sync-alt"></i> Conteo Cíclico</span>
+                <button class="btn btn-yellow" style="width:auto; padding:4px 10px; font-size:0.6rem;" onclick="window.agregarProductoManualCiclico()">
+                    <i class="fas fa-plus"></i> Agregar
+                </button>
+            </div>
+            
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="window.cambiarTabCiclico('manual', this)">
+                    <i class="fas fa-pen"></i> Manual
+                </button>
+                <button class="tab-btn" onclick="window.cambiarTabCiclico('ciclico', this)">
+                    <i class="fas fa-image"></i> Imágenes
+                </button>
+                <button class="tab-btn" onclick="window.cambiarTabCiclico('pdf', this)">
+                    <i class="fas fa-file-pdf"></i> PDF+OCR
+                </button>
+            </div>
+            
+            <div id="tab-manual" class="tab-content active">
+                <div class="scan-area" onclick="window.enfocarInput('ciclico-codigo')">
+                    <i class="fas fa-camera scan-icon"></i>
+                    <span class="scan-hint">Escanea el código de barras del producto</span>
+                    <input type="text" id="ciclico-codigo" placeholder="Código de barras" class="barcode-input" />
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Nombre del Producto</label>
+                    <input type="text" id="ciclico-nombre" placeholder="Nombre del producto" />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-tags"></i> Categoría</label>
+                    <select id="ciclico-categoria">
+                        <option value="Cámara Fría">🧊 Cámara Fría</option>
+                        <option value="Refrescos">🥤 Refrescos</option>
+                        <option value="Botanas">🍿 Botanas</option>
+                        <option value="Galletas">🍪 Galletas</option>
+                        <option value="Comida para Bebé">👶 Comida para Bebé</option>
+                        <option value="Pañales">🧷 Pañales</option>
+                        <option value="Comida para Perro">🐕 Comida para Perro</option>
+                        <option value="Comida para Gato">🐈 Comida para Gato</option>
+                        <option value="Maruchan">🍜 Maruchan</option>
+                        <option value="Salsas">🌶️ Salsas</option>
+                        <option value="Harinas">🌾 Harinas</option>
+                        <option value="Azúcar">🍬 Azúcar</option>
+                        <option value="Sal">🧂 Sal</option>
+                        <option value="Frijoles">🫘 Frijoles</option>
+                        <option value="Aceites">🫒 Aceites</option>
+                        <option value="Toallas Húmedas">🧻 Toallas Húmedas</option>
+                        <option value="Shampoos">🧴 Shampoos</option>
+                        <option value="Rollos">🧻 Rollos</option>
+                        <option value="Servilletas">🧻 Servilletas</option>
+                        <option value="Grasa para Zapatos">👞 Grasa para Zapatos</option>
+                        <option value="Los Más Buscados">⭐ Los Más Buscados</option>
+                        <option value="Nestlé">🍫 Nestlé</option>
+                        <option value="Bolsa para Basura">🗑️ Bolsa para Basura</option>
+                        <option value="Detergente Líquido Ropa">🧺 Detergente Líquido Ropa</option>
+                        <option value="Detergente en Polvo">🧺 Detergente en Polvo</option>
+                        <option value="Cloros">🧴 Cloros</option>
+                        <option value="Jabón para Trastes">🧼 Jabón para Trastes</option>
+                        <option value="Jabón para Trastes Líquido">🧴 Jabón para Trastes Líquido</option>
+                        <option value="Jabones">🧼 Jabones</option>
+                        <option value="Crema para Peinar">💇 Crema para Peinar</option>
+                        <option value="Crema Corporal">🧴 Crema Corporal</option>
+                        <option value="Gel para Manos">🧴 Gel para Manos</option>
+                        <option value="Farmacia">💊 Farmacia</option>
+                        <option value="Desodorantes">🧴 Desodorantes</option>
+                        <option value="Insecticida">🦟 Insecticida</option>
+                        <option value="Audífonos">🎧 Audífonos</option>
+                        <option value="Cosas para Casa">🏠 Cosas para Casa</option>
+                        <option value="Platos">🍽️ Platos</option>
+                        <option value="Vasos">🥤 Vasos</option>
+                        <option value="Peluches">🧸 Peluches</option>
+                        <option value="Cigarros">🚬 Cigarros</option>
+                        <option value="Alcohol y Licores">🍷 Alcohol y Licores</option>
+                        <option value="Hielo">🧊 Hielo</option>
+                        <option value="Papelería">📝 Papelería</option>
+                        <option value="Otros">📦 Otros</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-box"></i> Cantidad Física (lo que tienes)</label>
+                    <input type="number" id="ciclico-cantidad" placeholder="Cantidad" value="1" min="0" />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-dollar-sign"></i> Costo por unidad</label>
+                    <input type="number" id="ciclico-costo" placeholder="Costo $0.00" step="0.01" value="0" />
+                </div>
+                <button class="btn btn-orange" onclick="window.agregarManualCiclico()">
+                    <i class="fas fa-plus-circle"></i> Agregar Producto
+                </button>
+            </div>
+            
+            <div id="tab-ciclico" class="tab-content">
+                <div class="scan-area scan-area-orange">
+                    <i class="fas fa-images scan-icon"></i>
+                    <span class="scan-hint">Sube fotos para detectar códigos o texto</span>
+                    <input type="file" accept="image/*" multiple id="ciclico-imagenes" />
+                    <button class="btn btn-orange" onclick="window.procesarImagenesCiclico()" style="margin-top:6px;">
+                        <i class="fas fa-file-image"></i> Procesar Imágenes
+                    </button>
+                </div>
+                <div id="ciclico-imagen-resultados" class="scrollable" style="max-height:200px;">
+                    <p class="empty-message">Las imágenes procesadas aparecerán aquí</p>
+                </div>
+            </div>
+            
+            <div id="tab-pdf" class="tab-content">
+                <div class="scan-area scan-area-purple">
+                    <i class="fas fa-file-pdf scan-icon" style="color:#a78bfa;"></i>
+                    <span class="scan-hint" style="color:#a78bfa;">Sube un PDF para extraer productos</span>
+                    <input type="file" accept=".pdf" id="ciclico-pdf" />
+                    <button class="btn btn-purple" onclick="window.procesarPDFConOCR()" style="margin-top:6px;">
+                        <i class="fas fa-file-pdf"></i> Procesar PDF con OCR
+                    </button>
+                </div>
+                <div id="ciclico-pdf-progreso" style="display:none;">
+                    <div class="progress-bar-container"><div class="progress-bar" id="pdfProgressBar"></div></div>
+                    <div class="progress-text" id="pdfProgressText">⏳ Procesando...</div>
+                </div>
+                <div id="ciclico-pdf-resultados" class="scrollable" style="max-height:200px;">
+                    <p class="empty-message">📄 Los productos extraídos aparecerán aquí</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="ciclico-resultados">
+            <div class="card-title">
+                <span><i class="fas fa-list"></i> Productos Detectados</span>
+                <span id="ciclico-count" class="count-badge">0</span>
+            </div>
+            <div id="ciclico-lista">
+                <p class="empty-message">Los productos aparecerán aquí después de escanear</p>
+            </div>
+            <div id="ciclico-resumen" class="resumen-totales" style="display:none;"></div>
+            <button class="btn btn-success hidden" id="btn-guardar-ciclico" onclick="window.guardarConteoCiclico()">
+                <i class="fas fa-check-circle"></i> Guardar Conteo
+            </button>
+            <button class="btn btn-secondary" onclick="window.generarPDFCiclico()" style="margin-top:4px;">
+                <i class="fas fa-file-pdf"></i> Generar PDF
+            </button>
+        </div>
+    </section>
+
+    <!-- PANTALLA: 21 ALEATORIOS -->
+    <section id="screen-aleatorio" class="screen">
+        <button class="btn btn-back" onclick="window.showScreen('home')">
+            <i class="fas fa-arrow-left"></i> Volver
+        </button>
+        
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-dice"></i> 21 Productos Aleatorios</span>
+                <span class="count-badge" id="aleatorio-count">0/21</span>
+            </div>
+            <p style="color:#94a3b8; font-size:0.7rem; margin-bottom:10px;">
+                <i class="fas fa-info-circle"></i> Selecciona 21 productos aleatorios del inventario para conteo
+            </p>
+            <button class="btn btn-purple" onclick="window.generarAleatorios()">
+                <i class="fas fa-dice"></i> Generar 21 Aleatorios
+            </button>
+            <button class="btn btn-secondary" onclick="window.limpiarAleatorios()" style="margin-top:4px;">
+                <i class="fas fa-trash"></i> Limpiar Lista
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-list"></i> Productos Aleatorios</span>
+                <span id="aleatorio-count2" class="count-badge">0/21</span>
+            </div>
+            <div id="aleatorio-lista" class="scrollable" style="max-height:400px;">
+                <p class="empty-message">Presiona "Generar 21 Aleatorios" para comenzar</p>
+            </div>
+            <div id="aleatorio-resumen" class="resumen-totales" style="display:none;"></div>
+            <button class="btn btn-success" onclick="window.guardarAleatorios()" style="margin-top:8px;">
+                <i class="fas fa-check-circle"></i> Guardar y Enviar PDF
+            </button>
+        </div>
+    </section>
+
+    <!-- PANTALLA: INVENTARIO -->
+    <section id="screen-inventario" class="screen">
+        <button class="btn btn-back" onclick="window.showScreen('home')">
+            <i class="fas fa-arrow-left"></i> Volver
+        </button>
+        
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-chart-bar"></i> Inventario General</span>
+                <span class="barcode-badge"><i class="fas fa-barcode"></i> Escanea</span>
+            </div>
+            
+            <div class="scan-area" onclick="window.enfocarInput('inv-codigo')">
+                <i class="fas fa-camera scan-icon"></i>
+                <span class="scan-hint">Escanea el código de barras del producto</span>
+                <input type="text" id="inv-codigo" placeholder="Código de barras" class="barcode-input" />
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-tag"></i> Nombre del Producto</label>
+                <input type="text" id="inv-nombre" placeholder="Nombre del producto" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-tags"></i> Categoría</label>
+                <select id="inv-categoria">
+                    <option value="Cámara Fría">🧊 Cámara Fría</option>
+                    <option value="Refrescos">🥤 Refrescos</option>
+                    <option value="Botanas">🍿 Botanas</option>
+                    <option value="Galletas">🍪 Galletas</option>
+                    <option value="Comida para Bebé">👶 Comida para Bebé</option>
+                    <option value="Pañales">🧷 Pañales</option>
+                    <option value="Comida para Perro">🐕 Comida para Perro</option>
+                    <option value="Comida para Gato">🐈 Comida para Gato</option>
+                    <option value="Maruchan">🍜 Maruchan</option>
+                    <option value="Salsas">🌶️ Salsas</option>
+                    <option value="Harinas">🌾 Harinas</option>
+                    <option value="Azúcar">🍬 Azúcar</option>
+                    <option value="Sal">🧂 Sal</option>
+                    <option value="Frijoles">🫘 Frijoles</option>
+                    <option value="Aceites">🫒 Aceites</option>
+                    <option value="Toallas Húmedas">🧻 Toallas Húmedas</option>
+                    <option value="Shampoos">🧴 Shampoos</option>
+                    <option value="Rollos">🧻 Rollos</option>
+                    <option value="Servilletas">🧻 Servilletas</option>
+                    <option value="Grasa para Zapatos">👞 Grasa para Zapatos</option>
+                    <option value="Los Más Buscados">⭐ Los Más Buscados</option>
+                    <option value="Nestlé">🍫 Nestlé</option>
+                    <option value="Bolsa para Basura">🗑️ Bolsa para Basura</option>
+                    <option value="Detergente Líquido Ropa">🧺 Detergente Líquido Ropa</option>
+                    <option value="Detergente en Polvo">🧺 Detergente en Polvo</option>
+                    <option value="Cloros">🧴 Cloros</option>
+                    <option value="Jabón para Trastes">🧼 Jabón para Trastes</option>
+                    <option value="Jabón para Trastes Líquido">🧴 Jabón para Trastes Líquido</option>
+                    <option value="Jabones">🧼 Jabones</option>
+                    <option value="Crema para Peinar">💇 Crema para Peinar</option>
+                    <option value="Crema Corporal">🧴 Crema Corporal</option>
+                    <option value="Gel para Manos">🧴 Gel para Manos</option>
+                    <option value="Farmacia">💊 Farmacia</option>
+                    <option value="Desodorantes">🧴 Desodorantes</option>
+                    <option value="Insecticida">🦟 Insecticida</option>
+                    <option value="Audífonos">🎧 Audífonos</option>
+                    <option value="Cosas para Casa">🏠 Cosas para Casa</option>
+                    <option value="Platos">🍽️ Platos</option>
+                    <option value="Vasos">🥤 Vasos</option>
+                    <option value="Peluches">🧸 Peluches</option>
+                    <option value="Cigarros">🚬 Cigarros</option>
+                    <option value="Alcohol y Licores">🍷 Alcohol y Licores</option>
+                    <option value="Hielo">🧊 Hielo</option>
+                    <option value="Papelería">📝 Papelería</option>
+                    <option value="Otros">📦 Otros</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-box"></i> Cantidad Física (lo que tienes)</label>
+                <input type="number" id="inv-cantidad" placeholder="Cantidad" value="1" min="0" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-dollar-sign"></i> Costo por unidad</label>
+                <input type="number" id="inv-precio" placeholder="Costo $0.00" step="0.01" value="0" />
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-database"></i> Cantidad en Sistema (lo que pide la tienda)</label>
+                <input type="number" id="inv-sistema" placeholder="Cantidad en sistema" value="1" min="0" />
+            </div>
+            <button class="btn btn-orange" onclick="window.agregarProductoInventario()">
+                <i class="fas fa-plus-circle"></i> Agregar Producto
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span><i class="fas fa-list"></i> Productos en Inventario</span>
+                <span id="inv-total-count" class="count-badge">0</span>
+            </div>
+            <div id="inv-lista-categorias">
+                <p class="empty-message">No hay productos registrados</p>
+            </div>
+            <div id="inv-resumen" class="resumen-totales" style="display:none;"></div>
+            <button class="btn-finalizar" onclick="window.finalizarInventario()">
+                <i class="fas fa-file-pdf"></i> FINALIZAR INVENTARIO (PDF)
+            </button>
+        </div>
+    </section>
+
+    <!-- PANTALLA: VISUAL -->
+    <section id="screen-visual" class="screen">
+        <button class="btn btn-back" onclick="window.showScreen('home')">
+            <i class="fas fa-arrow-left"></i> Volver
+        </button>
+        
+        <div class="card">
+            <div class="card-title"><i class="fas fa-eye"></i> Visualización General</div>
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fas fa-boxes"></i></div>
+                    <div class="stat-number" id="vis-total-productos">0</div>
+                    <div class="stat-label">Total Productos</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-number" id="vis-caducando">0</div>
+                    <div class="stat-label">Por Caducar</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon"><i class="fas fa-tags"></i></div>
+                    <div class="stat-number" id="vis-promociones">0</div>
+                    <div class="stat-label">Promociones</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon"><i class="fas fa-dice"></i></div>
+                    <div class="stat-number" id="vis-aleatorios">0</div>
+                    <div class="stat-label">Aleatorios</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <div class="stat-number" id="vis-total-inventario">$0</div>
+                    <div class="stat-label">Valor Inventario</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fas fa-sync-alt"></i></div>
+                    <div class="stat-number" id="vis-ciclicos">0</div>
+                    <div class="stat-label">Cíclicos</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><i class="fas fa-history"></i> Últimos Productos</div>
+            <div id="vis-productos-recientes" class="scrollable">
+                <p class="empty-message">No hay productos registrados</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="btn-group" style="display:flex; flex-direction:column; gap:4px;">
+                <button class="btn btn-secondary" onclick="window.exportarDatos()">
+                    <i class="fas fa-download"></i> Exportar Backup
+                </button>
+                <button class="btn btn-secondary" onclick="window.importarDatos()">
+                    <i class="fas fa-upload"></i> Importar Backup
+                </button>
+                <button class="btn btn-danger" onclick="window.limpiarTodosLosDatos()">
+                    <i class="fas fa-trash-alt"></i> Limpiar Datos
+                </button>
+            </div>
+        </div>
+    </section>
+</div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL PARA EDITAR CANTIDAD                -->
+<!-- ========================================== -->
+<div id="modalEditar" style="display:none;" class="edit-modal">
+    <div class="modal-content">
+        <h3>✏️ Editar Producto</h3>
+        <div class="producto-nombre-modal" id="modalProductoNombre">Producto</div>
+        <div class="input-group">
+            <label><i class="fas fa-box"></i> Cantidad:</label>
+            <input type="number" id="modalCantidadInput" value="1" min="0" step="1">
+        </div>
+        <div class="input-group" style="margin-top:8px;">
+            <label><i class="fas fa-dollar-sign"></i> Costo:</label>
+            <input type="number" id="modalCostoInput" value="0" min="0" step="0.01">
+        </div>
+        <div class="input-group" style="margin-top:8px;">
+            <label><i class="fas fa-database"></i> Sistema:</label>
+            <input type="number" id="modalSistemaInput" value="1" min="0" step="1">
+        </div>
+        <div class="btn-group-modal">
+            <button class="btn btn-secondary" onclick="window.cerrarModalEditar()">Cancelar</button>
+            <button class="btn btn-success" onclick="window.guardarModalEditar()">Guardar</button>
+        </div>
     </div>
+</div>
+
+<!-- ========================================== -->
+<!-- JAVASCRIPT COMPLETO                        -->
+<!-- ========================================== -->
+<script>
+// ============================================
+// USUARIOS DEL SISTEMA
+// ============================================
+window.usuarios = {
+    '1230011': { nombre: 'Julio César Nolazco Hoyos', saludo: 'Bienvenido Julio' },
+    '1110008296': { nombre: 'Claudia Teresa Tlapalma Cruz', saludo: 'Bienvenida Claudia' },
+    '1230445': { nombre: 'Juan Cristóbal Hidalgo', saludo: 'Bienvenido Cristóbal' }
+};
+
+window.usuarioActual = null;
+window.indiceEditando = -1;
+window.tipoEditando = '';
+
+// ============================================
+// SISTEMA DE NOTIFICACIONES
+// ============================================
+window.mostrarToast = function(mensaje, icono = 'ℹ️') {
+    var container = document.getElementById('toastContainer');
+    var message = document.getElementById('toastMessage');
+    var icon = document.getElementById('toastIcon');
     
-    <textarea id="promptResult" rows="7" readonly
-      class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-orange-300 focus:outline-none font-mono"></textarea>
+    message.textContent = mensaje;
+    icon.textContent = icono;
+    
+    container.classList.add('show');
+    clearTimeout(window.toastTimeout);
+    
+    window.toastTimeout = setTimeout(function() {
+        container.classList.remove('show');
+    }, 3500);
+};
 
-    <!-- Botón directo para enviar por WhatsApp -->
-    <button onclick="enviarWhatsApp()"
-      class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 active:scale-95 transition flex items-center justify-center gap-2 text-sm">
-      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-      Enviar por WhatsApp
-    </button>
-  </section>
-
-  <!-- Script Logic -->
-  <script>
-    const palabrasClave = ['leche', 'yogurt', 'yogur', 'cereal', 'jabon', 'jabón', 'shampoo', 'champu', 'champú', 'queso', 'crema', 'jamón', 'jamon', 'galletas', 'pan', 'comida', 'jugo', 'refresco', 'bebida', 'detergente', 'suavizante'];
-    const numeroWhatsApp = '522217709192';
-
-    let estiloSeleccionado = 'coca';
-    let deferredPrompt = null;
-
-    // Toast Notification helper (replaces alert)
-    function mostrarToast(mensaje, icono = 'ℹ️') {
-      const container = document.getElementById('toastContainer');
-      const msg = document.getElementById('toastMessage');
-      const icn = document.getElementById('toastIcon');
-      
-      msg.textContent = mensaje;
-      icn.textContent = icono;
-
-      container.classList.remove('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
-      
-      setTimeout(() => {
-        container.classList.add('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
-      }, 4000);
-    }
-
-    // Registrar evento de instalación PWA
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('btnInstalarApp');
-      if (btn) {
-        btn.classList.add('animate-bounce', 'bg-emerald-600', 'hover:bg-emerald-500');
-      }
-    });
-
-    async function instalarApp() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          mostrarToast('¡Gracias por instalar la App!', '✅');
-        }
-        deferredPrompt = null;
-      } else {
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        if (isIOS) {
-          mostrarToast('📲 Para iPhone: Toca "Compartir" (📤 en Safari) y selecciona "Agregar al inicio" ➕', '📱');
-        } else {
-          mostrarToast('📲 En tu navegador toca el menú de 3 puntos (⋮) y selecciona "Instalar aplicación"', '📱');
-        }
-      }
-    }
-
-    const presetsEstilos = {
-      coca: "Estilo publicitario icónico y refrescante tipo Coca-Cola: Gotas de condensación helada en el envase, cubos de hielo traslúcidos alrededor, destellos de luz, fondo rojo vibrante y atmósfera fría ultra tentadora.",
-      botanero: "Estilo festivo y enérgico para botanas y promociones 3x2: Colores cálidos y amarillos/naranjas saturados, chispeante, composición dinámica con botanas o elementos volando alegremente en el fondo.",
-      frescura: "Estilo ultra limpio para lácteos y productos frescos: Fondo blanco suave con tonos azul pastel, ondas o salpicaduras suaves de frescura, sensación de calidad del campo y saludabilidad.",
-      estudio: "Estilo comercial elegante tipo producto de cuidado personal: Luz de estudio fotográfico suave y difusa, fondo neutro con sombras sutiles, destellos higiénicos y apariencia premium de alta gama.",
-      remate: "Estilo de alto impacto visual para remates relámpago: Cartel promocional vibrante con luces neón, tonos fuego/fucsia, etiquetas de descuento gigantes y sentido de oportunidad imperdible.",
-      clasico: "Estilo anuncio comercial directo tipo Súper NETO: Fotografía de producto nítida sobre mostrador impecable, iluminación comercial brillante en azul rey y naranja, enfoque total en la etiqueta y claridad en la oferta."
+// ============================================
+// FUNCIÓN PARA LEER CÓDIGO DE BARRAS
+// ============================================
+window.leerCodigoBarras = function(imagenDataURL, callback) {
+    var img = new Image();
+    img.onload = function() {
+        Quagga.decodeSingle({
+            src: imagenDataURL,
+            numOfWorkers: 0,
+            inputStream: { size: 800, singleChannel: false },
+            decoder: {
+                readers: [
+                    'code_128_reader', 'ean_reader', 'ean_8_reader',
+                    'code_39_reader', 'code_39_vin_reader', 'codabar_reader',
+                    'upc_reader', 'upc_e_reader', 'i2of5_reader'
+                ]
+            }
+        }, function(result) {
+            if (result && result.codeResult) {
+                callback(null, result.codeResult.code);
+            } else {
+                callback('No se pudo leer el código', null);
+            }
+        });
     };
+    img.onerror = function() { callback('Error al cargar imagen', null); };
+    img.src = imagenDataURL;
+};
 
-    const nombreInput = document.getElementById('prodNombre');
-    const campoVencimiento = document.getElementById('campoVencimiento');
-    const checkPerecedero = document.getElementById('checkPerecedero');
-    const fotoInput = document.getElementById('prodFoto');
-    const previewContainer = document.getElementById('previewContainer');
-    const imgPreview = document.getElementById('imgPreview');
-    const fotoNombre = document.getElementById('fotoNombre');
+// ============================================
+// CATEGORÍAS
+// ============================================
+window.categoriasPorPalabra = {
+    'salsa': 'Salsas', 'coca': 'Refrescos', 'pepsi': 'Refrescos',
+    'sprite': 'Refrescos', 'fanta': 'Refrescos', 'botana': 'Botanas',
+    'sabritas': 'Botanas', 'cheetos': 'Botanas', 'doritos': 'Botanas',
+    'galleta': 'Galletas', 'oreo': 'Galletas', 'gamesa': 'Galletas',
+    'bimbo': 'Panadería', 'maruchan': 'Maruchan', 'sopa': 'Maruchan',
+    'valentina': 'Salsas', 'huichol': 'Salsas', 'harina': 'Harinas',
+    'azúcar': 'Azúcar', 'sal': 'Sal', 'frijol': 'Frijoles',
+    'aceite': 'Aceites', 'toalla': 'Toallas Húmedas', 'shampoo': 'Shampoos',
+    'rollo': 'Rollos', 'servilleta': 'Servilletas', 'bolsa': 'Bolsa para Basura',
+    'detergente': 'Detergente Líquido Ropa', 'cloro': 'Cloros', 'jabón': 'Jabones',
+    'crema': 'Crema Corporal', 'desodorante': 'Desodorantes',
+    'insecticida': 'Insecticida', 'cigarro': 'Cigarros',
+    'alcohol': 'Alcohol y Licores', 'licor': 'Alcohol y Licores',
+    'hielo': 'Hielo', 'pañal': 'Pañales', 'pampers': 'Pañales',
+    'nestlé': 'Nestlé', 'cerveza': 'Alcohol y Licores',
+    'pollo': 'Cámara Fría', 'carne': 'Cámara Fría', 'queso': 'Cámara Fría',
+    'yogurt': 'Cámara Fría', 'leche': 'Cámara Fría', 'refresco': 'Refrescos'
+};
 
-    function seleccionarEstilo(btn, estilo) {
-      document.querySelectorAll('.promo-card').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      estiloSeleccionado = estilo;
+window.detectarCategoria = function(nombre) {
+    if (!nombre) return 'Otros';
+    var lower = nombre.toLowerCase();
+    for (var palabra in window.categoriasPorPalabra) {
+        if (lower.includes(palabra)) return window.categoriasPorPalabra[palabra];
     }
+    return 'Otros';
+};
 
-    nombreInput.addEventListener('input', (e) => {
-      const val = e.target.value.toLowerCase();
-      const requiere = palabrasClave.some(p => val.includes(p));
-      if (requiere) {
-        campoVencimiento.classList.remove('hidden');
-        checkPerecedero.checked = true;
-      } else if (!checkPerecedero.checked) {
-        campoVencimiento.classList.add('hidden');
-      }
-    });
-
-    checkPerecedero.addEventListener('change', (e) => {
-      if (e.target.checked) {
-        campoVencimiento.classList.remove('hidden');
-      } else {
-        campoVencimiento.classList.add('hidden');
-      }
-    });
-
-    fotoInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          imgPreview.src = evt.target.result;
-          fotoNombre.textContent = file.name;
-          previewContainer.classList.remove('hidden');
+// ============================================
+// PRE-PROCESAR IMAGEN
+// ============================================
+function preprocesarImagen(imageDataURL, callback) {
+    var img = new Image();
+    img.onload = function() {
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        var scale = 2;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        
+        var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        var data = imageData.data;
+        for (var i = 0; i < data.length; i += 4) {
+            var gray = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+            var newGray = ((gray / 255 - 0.5) * 1.5 + 0.5) * 255;
+            newGray = Math.max(0, Math.min(255, newGray));
+            data[i] = data[i+1] = data[i+2] = newGray;
         }
-        reader.readAsDataURL(file);
-      }
+        ctx.putImageData(imageData, 0, 0);
+        callback(canvas.toDataURL('image/png'));
+    };
+    img.onerror = function() { callback(imageDataURL); };
+    img.src = imageDataURL;
+}
+
+// ============================================
+// EXTRAER PRODUCTOS DE TEXTO OCR
+// ============================================
+function extraerProductosDeTexto(texto) {
+    var productos = [];
+    var lineas = texto.split('\n');
+    var palabrasClave = [
+        'SALSA','COCA','LECHE','CREMA','GELAT','NATILLA','FLAN',
+        'MARGARINA','DETERGENTE','LIMPIADOR','SUAVIZANTE','ZOTE',
+        'BEBIBLE','PETIT','NUTRI','VICTORIA','PELON','LUCAS',
+        'CABRITO','CHOCOLATE','CARAMELO','ENCHILADO','HIELO',
+        'ROMA','BEST','PINOL','FABULOSO','DANONINO','DANETTE','LALA'
+    ];
+    
+    for (var i = 0; i < lineas.length; i++) {
+        var linea = lineas[i].trim();
+        if (linea.length < 5) continue;
+        var codigoMatch = linea.match(/\b(\d{6,15})\b/);
+        if (codigoMatch) {
+            var codigo = codigoMatch[1];
+            var nombre = linea.replace(codigo, '').trim().replace(/^[\s\|:;]+/, '').replace(/[\s\|:;]+$/, '').replace(/\s{2,}/g, ' ');
+            var cantidadMatch = nombre.match(/(\d+(?:\.\d+)?)\s*$/);
+            var cantidad = 1;
+            if (cantidadMatch) { cantidad = parseFloat(cantidadMatch[1]) || 1; nombre = nombre.replace(/\s*\d+(?:\.\d+)?\s*$/, '').trim(); }
+            var esProducto = false;
+            for (var k = 0; k < palabrasClave.length; k++) {
+                if (nombre.toUpperCase().includes(palabrasClave[k])) { esProducto = true; break; }
+            }
+            if (nombre.length > 2 && codigo.length >= 6 && esProducto) {
+                var existe = productos.some(function(p) { return p.codigo === codigo; });
+                if (!existe) {
+                    productos.push({ codigo: codigo, nombre: nombre, cantidad: cantidad || 1, categoria: window.detectarCategoria(nombre) });
+                }
+            }
+        }
+    }
+    
+    if (productos.length === 0) {
+        for (var j = 0; j < lineas.length; j++) {
+            var linea = lineas[j].trim();
+            if (linea.length < 5) continue;
+            for (var k = 0; k < palabrasClave.length; k++) {
+                if (linea.toUpperCase().includes(palabrasClave[k])) {
+                    var existe = productos.some(function(p) { return p.nombre === linea; });
+                    if (!existe && linea.length < 80) {
+                        productos.push({ codigo: 'OCR-' + Date.now() + '-' + j, nombre: linea, cantidad: 1, categoria: window.detectarCategoria(linea) });
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    return productos;
+}
+
+// ============================================
+// LOGIN
+// ============================================
+window.iniciarSesion = function() {
+    var codigo = document.getElementById('login-codigo').value.trim();
+    var errorEl = document.getElementById('login-error');
+    if (codigo in window.usuarios) {
+        window.usuarioActual = window.usuarios[codigo];
+        errorEl.classList.remove('show');
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-login').style.display = 'none';
+        document.getElementById('app-content').style.display = 'block';
+        var saludo = window.usuarioActual.saludo;
+        document.getElementById('welcome-message').textContent = '👋 ' + saludo;
+        document.getElementById('header-usuario').textContent = '🔍 ' + saludo;
+        window.initApp();
+        window.mostrarToast('✅ ' + saludo, '👋');
+    } else {
+        errorEl.classList.add('show');
+        document.getElementById('login-codigo').value = '';
+        document.getElementById('login-codigo').focus();
+        window.mostrarToast('❌ Código incorrecto', '❌');
+    }
+};
+
+window.cerrarSesion = function() {
+    if (confirm('¿Cerrar sesión?')) {
+        window.usuarioActual = null;
+        document.getElementById('app-content').style.display = 'none';
+        document.getElementById('screen-login').style.display = 'flex';
+        document.getElementById('screen-login').classList.add('active');
+        document.getElementById('login-codigo').value = '';
+        document.getElementById('login-error').classList.remove('show');
+        window.mostrarToast('👋 Sesión cerrada', '👋');
+    }
+};
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        var loginScreen = document.getElementById('screen-login');
+        if (loginScreen.classList.contains('active')) window.iniciarSesion();
+    }
+});
+
+// ============================================
+// SISTEMA DE PANTALLAS
+// ============================================
+window.showScreen = function(screenId) {
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    var target = document.getElementById('screen-' + screenId);
+    if (target) target.classList.add('active');
+    window.actualizarBadges();
+    window.actualizarVisual();
+    if (screenId === 'inventario') window.renderizarInventario();
+    if (screenId === 'ciclicos') window.renderizarCiclicos();
+    if (screenId === 'aleatorio') window.renderizarAleatorios();
+    if (screenId === 'caducidades') window.renderizarCaducidades();
+};
+
+// ============================================
+// ALMACENAMIENTO LOCAL
+// ============================================
+window.Storage = {
+    get: function(key, defaultValue) {
+        try { var data = localStorage.getItem('neto_' + key); return data ? JSON.parse(data) : defaultValue; }
+        catch (e) { return defaultValue; }
+    },
+    set: function(key, value) {
+        try { localStorage.setItem('neto_' + key, JSON.stringify(value)); }
+        catch (e) { console.error('Error guardando:', e); }
+    },
+    remove: function(key) { localStorage.removeItem('neto_' + key); }
+};
+
+// ============================================
+// DATOS GLOBALES
+// ============================================
+window.datos = {
+    promociones: window.Storage.get('promociones', []),
+    caducidades: window.Storage.get('caducidades', []),
+    ciclicos: window.Storage.get('ciclicos', []),
+    inventario: window.Storage.get('inventario', []),
+    aleatorios: window.Storage.get('aleatorios', [])
+};
+
+// ============================================
+// FUNCIONES DE PROMOCIONES
+// ============================================
+window.guardarPromocion = function() {
+    var nombre = document.getElementById('prodNombre').value.trim();
+    var precio = document.getElementById('prodPrecio').value.trim();
+    var existencia = parseInt(document.getElementById('prodExistencia').value) || 0;
+    if (!nombre || !precio) { window.mostrarToast('⚠️ Completa nombre y precio', '⚠️'); return; }
+    window.datos.promociones.unshift({ id: Date.now(), nombre: nombre, precio: precio, existencia: existencia, fecha: new Date().toISOString() });
+    window.Storage.set('promociones', window.datos.promociones);
+    document.getElementById('prodNombre').value = '';
+    document.getElementById('prodPrecio').value = '';
+    document.getElementById('prodExistencia').value = '1';
+    window.renderizarPromociones();
+    window.actualizarBadges();
+    window.mostrarToast('✅ Promoción guardada', '✅');
+};
+
+window.renderizarPromociones = function() {
+    var lista = document.getElementById('promo-lista');
+    var count = document.getElementById('promo-count');
+    var items = window.datos.promociones || [];
+    count.textContent = items.length;
+    if (items.length === 0) { lista.innerHTML = '<p class="empty-message">No hay promociones guardadas</p>'; return; }
+    var html = '';
+    items.forEach(function(p, i) {
+        html += '<div class="list-item">';
+        html += '  <div class="item-info">';
+        html += '    <div class="item-name">' + p.nombre + '</div>';
+        html += '    <div class="item-detail">💰 ' + p.precio + ' | 📦 ' + (p.existencia || 'N/A') + '</div>';
+        html += '  </div>';
+        html += '  <div class="item-actions">';
+        html += '    <button onclick="window.eliminarPromocion(' + i + ')" class="delete-btn"><i class="fas fa-trash"></i></button>';
+        html += '  </div>';
+        html += '</div>';
     });
+    lista.innerHTML = html;
+};
 
-    function generarPrompt() {
-      const nombre = nombreInput.value.trim();
-      const precio = document.getElementById('prodPrecio').value.trim();
-      const existencia = document.getElementById('prodExistencia').value.trim();
-      const vencimiento = document.getElementById('prodVencimiento').value;
-      const tieneFoto = fotoInput.files.length > 0;
+window.eliminarPromocion = function(index) {
+    if (confirm('¿Eliminar esta promoción?')) {
+        window.datos.promociones.splice(index, 1);
+        window.Storage.set('promociones', window.datos.promociones);
+        window.renderizarPromociones();
+        window.actualizarBadges();
+        window.mostrarToast('🗑️ Promoción eliminada', '🗑️');
+    }
+};
 
-      if (!nombre || !precio) {
-        mostrarToast('Ingresa el Nombre del producto y la Oferta/Precio.', '⚠️');
+window.generarPDFPromociones = function() {
+    var items = window.datos.promociones || [];
+    if (items.length === 0) { window.mostrarToast('⚠️ No hay promociones para exportar', '⚠️'); return; }
+    var { jsPDF } = window.jspdf;
+    var doc = new jsPDF('p', 'pt', 'a4');
+    doc.setFontSize(16);
+    doc.setTextColor(255, 165, 0);
+    doc.text('🏷️ PROMOCIONES NETO', 40, 50);
+    doc.setFontSize(10);
+    doc.setTextColor(200, 200, 200);
+    doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
+    doc.text('Total: ' + items.length + ' promociones', 40, 85);
+    var tableData = items.map(function(p) {
+        return [p.nombre || '', p.precio || '', p.existencia || '0'];
+    });
+    doc.autoTable({
+        startY: 100,
+        head: [['Producto', 'Promoción', 'Existencia']],
+        body: tableData,
+        theme: 'dark',
+        styles: { textColor: [255,255,255], fontSize: 8 },
+        headStyles: { fillColor: [249, 115, 22] },
+        alternateRowStyles: { fillColor: [30, 41, 59] }
+    });
+    doc.save('promociones_neto.pdf');
+    window.mostrarToast('📄 PDF generado', '📄');
+};
+
+// ============================================
+// FUNCIONES DE CADUCIDADES
+// ============================================
+window.activarEscaneoParaCaducidad = function() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.capture = 'environment';
+    input.style.display = 'none';
+    input.onchange = function(e) {
+        var file = e.target.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                window.mostrarToast('📷 Procesando...', '📷');
+                window.leerCodigoBarras(ev.target.result, function(error, codigo) {
+                    if (error) { window.mostrarToast('❌ ' + error, '❌'); }
+                    else { document.getElementById('cad-codigo').value = codigo; window.mostrarToast('✅ Código: ' + codigo, '✅'); }
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+        document.body.removeChild(input);
+    };
+    document.body.appendChild(input);
+    input.click();
+};
+
+window.guardarCaducidad = function() {
+    var codigo = document.getElementById('cad-codigo').value.trim();
+    var nombre = document.getElementById('cad-nombre').value.trim();
+    var fecha = document.getElementById('cad-fecha').value;
+    var cantidad = parseInt(document.getElementById('cad-cantidad').value) || 1;
+    var costo = parseFloat(document.getElementById('cad-costo').value) || 0;
+    if (!codigo || !nombre || !fecha) { window.mostrarToast('⚠️ Completa todos los campos', '⚠️'); return; }
+    window.datos.caducidades.unshift({ id: Date.now(), codigo: codigo, nombre: nombre, fecha: fecha, cantidad: cantidad, costo: costo, fechaRegistro: new Date().toISOString() });
+    window.Storage.set('caducidades', window.datos.caducidades);
+    document.getElementById('cad-codigo').value = '';
+    document.getElementById('cad-nombre').value = '';
+    document.getElementById('cad-fecha').value = '';
+    document.getElementById('cad-cantidad').value = '1';
+    document.getElementById('cad-costo').value = '0';
+    window.renderizarCaducidades();
+    window.actualizarBadges();
+    window.mostrarToast('✅ Producto registrado', '✅');
+};
+
+window.renderizarCaducidades = function() {
+    var lista = document.getElementById('cad-lista');
+    var count = document.getElementById('cad-count');
+    var items = window.datos.caducidades || [];
+    count.textContent = items.length;
+    if (items.length === 0) {
+        lista.innerHTML = '<p class="empty-message">No hay productos registrados</p>';
+        document.getElementById('cad-resumen').style.display = 'none';
         return;
-      }
-
-      let promptText = `Hola colega, genera una imagen publicitaria profesional de alta calidad para mi tienda con la siguiente información:\n\n`;
-      promptText += `• Producto: ${nombre}\n`;
-      promptText += `• Oferta / Precio: ${precio}\n`;
-      
-      if (existencia) {
-        promptText += `• Stock disponible: ${existencia} piezas\n`;
-      }
-
-      if (checkPerecedero.checked && vencimiento) {
-        promptText += `• Fecha de vencimiento: ${vencimiento}\n`;
-      }
-
-      if (tieneFoto) {
-        promptText += `• [Nota: Te adjunto la foto real del producto como referencia visual para conservar la etiqueta original]\n`;
-      }
-
-      promptText += `\n🎨 Tema y Estilo Visual Solicitado:\n${presetsEstilos[estiloSeleccionado]}\n`;
-      promptText += `\nPor favor integra el texto promocional "${precio}" de forma llamativa, legible y estética dentro del diseño publicitario.`;
-
-      document.getElementById('promptResult').value = promptText;
-      document.getElementById('outputSection').classList.remove('hidden');
-      document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
-      mostrarToast('¡Prompt generado con éxito!', '✨');
     }
+    var html = '';
+    var totalCosto = 0;
+    items.forEach(function(p, i) {
+        var costoTotal = (p.costo || 0) * (p.cantidad || 0);
+        totalCosto += costoTotal;
+        html += '<div class="list-item">';
+        html += '  <div class="item-info">';
+        html += '    <div class="item-name">' + p.nombre + '</div>';
+        html += '    <div class="item-detail">📅 ' + p.fecha + ' | 📦 ' + p.cantidad + ' | 💰 $' + (p.costo || 0).toFixed(2) + ' | 🔢 ' + p.codigo + '</div>';
+        html += '  </div>';
+        html += '  <div class="item-actions">';
+        html += '    <button onclick="window.eliminarCaducidad(' + i + ')" class="delete-btn"><i class="fas fa-trash"></i></button>';
+        html += '  </div>';
+        html += '</div>';
+    });
+    lista.innerHTML = html;
+    var resumen = document.getElementById('cad-resumen');
+    resumen.style.display = 'block';
+    resumen.innerHTML = '<div class="fila"><span class="label">📦 Total Productos</span><span class="valor">' + items.length + '</span></div>' +
+                        '<div class="fila"><span class="label">💰 Valor Total</span><span class="valor">$' + totalCosto.toFixed(2) + '</span></div>';
+};
 
-    function copiarPrompt() {
-      const txt = document.getElementById('promptResult');
-      txt.select();
-      navigator.clipboard.writeText(txt.value);
-      mostrarToast('¡Prompt copiado al portapapeles!', '📋');
+window.eliminarCaducidad = function(index) {
+    if (confirm('¿Eliminar este producto?')) {
+        window.datos.caducidades.splice(index, 1);
+        window.Storage.set('caducidades', window.datos.caducidades);
+        window.renderizarCaducidades();
+        window.actualizarBadges();
+        window.mostrarToast('🗑️ Producto eliminado', '🗑️');
     }
+};
 
-    function enviarWhatsApp() {
-      const promptText = document.getElementById('promptResult').value;
-      const url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(promptText)}`;
-      window.open(url, '_blank');
+window.limpiarCaducidades = function() {
+    if (confirm('¿Eliminar TODAS las caducidades?')) {
+        window.datos.caducidades = [];
+        window.Storage.set('caducidades', []);
+        window.renderizarCaducidades();
+        window.actualizarBadges();
+        window.mostrarToast('🗑️ Todas las caducidades eliminadas', '🗑️');
     }
-  </script>
+};
+
+window.generarPDFCaducidades = function() {
+    var items = window.datos.caducidades || [];
+    if (items.length === 0) { window.mostrarToast('⚠️ No hay productos para exportar', '⚠️'); return; }
+    var { jsPDF } = window.jspdf;
+    var doc = new jsPDF('p', 'pt', 'a4');
+    doc.setFontSize(16);
+    doc.setTextColor(255, 165, 0);
+    doc.text('⏰ CADUCIDADES NETO', 40, 50);
+    doc.setFontSize(10);
+    doc.setTextColor(200, 200, 200);
+    doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
+    var totalValor = 0;
+    var tableData = items.map(function(p) {
+        var costo = (p.costo || 0) * (p.cantidad || 0);
+        totalValor += costo;
+        return [p.nombre || '', p.fecha || '', p.cantidad || '0', '$' + (p.costo || 0).toFixed(2), '$' + costo.toFixed(2)];
+    });
+    doc.autoTable({
+        startY: 90,
+        head: [['Producto', 'Caducidad', 'Cantidad', 'Costo/Und', 'Total']],
+        body: tableData,
+        theme: 'dark',
+        styles: { textColor: [255,255,255], fontSize: 8 },
+        headStyles: { fillColor: [249, 115, 22] },
+        alternateRowStyles: { fillColor: [30, 41, 59] }
+    });
+    var finalY = doc.lastAutoTable.finalY + 20;
+    doc.setFontSize(12);
+    doc.setTextColor(255, 165, 0);
+    doc.text('💰 Valor Total: $' + totalValor.toFixed(2), 40, finalY);
+    doc.save('caducidades_neto.pdf');
+    window.mostrarToast('📄 PDF generado', '📄');
+};
+
+// ============================================
+// FUNCIONES DE CICLICOS
+// ============================================
+window.cambiarTabCiclico = function(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
+    document.getElementById('tab-' + tab).classList.add('active');
+};
+
+window.agregarProductoManualCiclico = function() {
+    document.querySelector('.tab-btn[onclick*="manual"]').click();
+    document.getElementById('ciclico-nombre').focus();
+};
+
+window.agregarManualCiclico = function() {
+    var nombre = document.getElementById('ciclico-nombre').value.trim();
+    var categoria = document.getElementById('ciclico-categoria').value;
+    var cantidad = parseInt(document.getElementById('ciclico-cantidad').value) || 1;
+    var costo = parseFloat(document.getElementById('ciclico-costo').value) || 0;
+    var codigo = document.getElementById('ciclico-codigo').value.trim() || 'MAN-' + Date.now();
+    if (!nombre) { window.mostrarToast('⚠️ Ingresa el nombre', '⚠️'); return; }
+    if (!window.datos.ciclicos) window.datos.ciclicos = [];
+    var existente = window.datos.ciclicos.find(function(p) { return p.codigo === codigo; });
+    if (existente) {
+        existente.cantidad = (existente.cantidad || 0) + cantidad;
+        existente.costo = costo || existente.costo || 0;
+    } else {
+        window.datos.ciclicos.push({ id: Date.now(), codigo: codigo, nombre: nombre, categoria: categoria, cantidad: cantidad, costo: costo });
+    }
+    window.Storage.set('ciclicos', window.datos.ciclicos);
+    window.renderizarCiclicos();
+    document.getElementById('ciclico-nombre').value = '';
+    document.getElementById('ciclico-cantidad').value = '1';
+    document.getElementById('ciclico-costo').value = '0';
+    document.getElementById('ciclico-codigo').value = '';
+    window.mostrarToast('✅ Producto agregado', '✅');
+};
+
+window.renderizarCiclicos = function() {
+    var lista = document.getElementById('ciclico-lista');
+    var count = document.getElementById('ciclico-count');
+    var items = window.datos.ciclicos || [];
+    count.textContent = items.length;
+    if (items.length === 0) {
+        lista.innerHTML = '<p class="empty-message">Los productos aparecerán aquí después de escanear</p>';
+        document.getElementById('btn-guardar-ciclico').classList.add('hidden');
+        document.getElementById('ciclico-resumen').style.display = 'none';
+        return;
+    }
+    document.getElementById('btn-guardar-ciclico').classList.remove('hidden');
+    var html = '';
+    var totalCosto = 0;
+    items.forEach(function(p, i) {
+        var costoTotal = (p.costo || 0) * (p.cantidad || 0);
+        totalCosto += costoTotal;
+        html += '<div class="list-item">';
+        html += '  <div class="item-info">';
+        html += '    <div class="item-name">' + p.nombre + '</div>';
+        html += '    <div class="item-detail">📦 ' + p.cantidad + ' | 💰 $' + (p.costo || 0).toFixed(2) + ' | 🏷️ ' + (p.categoria || 'Otros') + '</div>';
+        html += '  </div>';
+        html += '  <div class="item-actions">';
+        html += '    <button onclick="window.abrirModalEditarCiclico(' + i + ')" class="edit-btn"><i class="fas fa-pen"></i></button>';
+        html += '    <button onclick="window.eliminarCiclico(' + i + ')" class="delete-btn"><i class="fas fa-trash"></i></button>';
+        html += '  </div>';
+        html += '</div>';
+    });
+    lista.innerHTML = html;
+    var resumen = document.getElementById('ciclico-resumen');
+    resumen.style.display = 'block';
+    resumen.innerHTML = '<div class="fila"><span class="label">📦 Total Productos</span><span class="valor">' + items.length + '</span></div>' +
+                        '<div class="fila"><span class="label">💰 Valor Total</span><span class="valor">$' + totalCosto.toFixed(2) + '</span></div>';
+};
+
+window.abrirModalEditarCiclico = function(index) {
+    window.indiceEditando = index;
+    window.tipoEditando = 'ciclico';
+    var producto = window.datos.ciclicos[index];
+    if (!producto) return;
+    document.getElementById('modalProductoNombre').textContent = '📦 ' + producto.nombre;
+    document.getElementById('modalCantidadInput').value = producto.cantidad || 1;
+    document.getElementById('modalCostoInput').value = producto.costo || 0;
+    document.getElementById('modalSistemaInput').value = 0;
+    document.getElementById('modalEditar').style.display = 'flex';
+};
+
+window.eliminarCiclico = function(index) {
+    if (confirm('¿Eliminar este producto del conteo?')) {
+        window.datos.ciclicos.splice(index, 1);
+        window.Storage.set('ciclicos', window.datos.ciclicos);
+        window.renderizarCiclicos();
+        window.mostrarToast('🗑️ Producto eliminado', '🗑️');
+    }
+};
+
+window.guardarConteoCiclico = function() {
+    if (!window.datos.ciclicos || window.datos.ciclicos.length === 0) {
+        window.mostrarToast('⚠️ No hay productos', '⚠️'); return;
+    }
+    // Guardar en inventario
+    window.datos.ciclicos.forEach(function(item) {
+        var existente = window.datos.inventario.find(function(p) { return p.codigo === item.codigo; });
+        if (existente) {
+            existente.cantidad = item.cantidad;
+            existente.costo = item.costo || existente.costo || 0;
+        } else {
+            window.datos.inventario.push({
+                id: Date.now(),
+                codigo: item.codigo,
+                nombre: item.nombre,
+                categoria: item.categoria || 'Otros',
+                cantidad: item.cantidad,
+                costo: item.costo || 0,
+                sistema: 0,
+                fechaRegistro: new Date().toISOString()
+            });
+        }
+    });
+    window.Storage.set('inventario', window.datos.inventario);
+    window.datos.ciclicos = [];
+    window.Storage.set('ciclicos', []);
+    window.renderizarCiclicos();
+    window.renderizarInventario();
+    window.mostrarToast('✅ Conteo guardado correctamente', '✅');
+};
+
+window.generarPDFCiclico = function() {
+    var items = window.datos.ciclicos || [];
+    if (items.length === 0) { window.mostrarToast('⚠️ No hay productos', '⚠️'); return; }
+    var { jsPDF } = window.jspdf;
+    var doc = new jsPDF('p', 'pt', 'a4');
+    doc.setFontSize(16);
+    doc.setTextColor(255, 165, 0);
+    doc.text('🔄 CONTEO CÍCLICO NETO', 40, 50);
+    doc.setFontSize(10);
+    doc.setTextColor(200, 200, 200);
+    doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
+    var totalValor = 0;
+    var tableData = items.map(function(p) {
+        var valor = (p.costo || 0) * (p.cantidad || 0);
+        totalValor += valor;
+        return [p.nombre || '', p.cantidad || '0', '$' + (p.costo || 0).toFixed(2), '$' + valor.toFixed(2), p.categoria || 'Otros'];
+    });
+    doc.autoTable({
+        startY: 90,
+        head: [['Producto', 'Cantidad', 'Costo/Und', 'Total', 'Categoría']],
+        body: tableData,
+        theme: 'dark',
+        styles: { textColor: [255,255,255], fontSize: 8 },
+        headStyles: { fillColor: [249, 115, 22] },
+        alternateRowStyles: { fillColor: [30, 41, 59] }
+    });
+    var finalY = doc.lastAutoTable.finalY + 20;
+    doc.setFontSize(12);
+    doc.setTextColor(255, 165, 0);
+    doc.text('💰 Valor Total: $' + totalValor.toFixed(2), 40, finalY);
+    doc.save('ciclico_neto.pdf');
+    window.mostrarToast('📄 PDF generado', '📄');
+};
+
+// ============================================
+// PROCESAR IMÁGENES CICLICO
+// ============================================
+window.procesarImagenesCiclico = function() {
+    var input = document.getElementById('ciclico-imagenes');
+    var files = input.files;
+    var container = document.getElementById('ciclico-imagen-resultados');
+    if (files.length === 0) { window.mostrarToast('⚠️ Selecciona imágenes', '⚠️'); return; }
+    var html = '', procesadas = 0, total = 0;
+    for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        var url = URL.createObjectURL(file);
+        html += '<div class="img-result-item" id="img-item-' + i + '">';
+        html += '  <img src="' + url + '" style="width:40px; height:40px; object-fit:cover; border-radius:4px;">';
+        html += '  <span style="color:#ffffff; font-size:0.65rem; flex:1;">' + file.name + '</span>';
+        html += '  <span class="status pending" id="status-' + i + '">⏳ Procesando...</span>';
+        html += '</div>';
+        var reader = new FileReader();
+        reader.onload = (function(index) {
+            return function(ev) {
+                var imageDataURL = ev.target.result;
+                var statusEl = document.getElementById('status-' + index);
+                var itemEl = document.getElementById('img-item-' + index);
+                window.leerCodigoBarras(imageDataURL, function(error, codigo) {
+                    if (!error && codigo) {
+                        statusEl.textContent = '✅ ' + codigo;
+                        statusEl.className = 'status success';
+                        var existe = window.datos.ciclicos.some(function(p) { return p.codigo === codigo; });
+                        if (!existe) {
+                            var prod = window.datos.inventario.find(function(p) { return p.codigo === codigo; });
+                            window.datos.ciclicos.push({
+                                id: Date.now(),
+                                codigo: codigo,
+                                nombre: prod ? prod.nombre : 'Producto ' + codigo,
+                                categoria: prod ? prod.categoria : 'Otros',
+                                cantidad: 1,
+                                costo: prod ? prod.costo : 0
+                            });
+                            total++;
+                            var span = document.createElement('span');
+                            span.className = 'producto-nombre';
+                            span.textContent = '📦 ' + (prod ? prod.nombre : 'Producto ' + codigo);
+                            itemEl.appendChild(span);
+                        }
+                    } else {
+                        statusEl.textContent = '📖 OCR...';
+                        statusEl.className = 'status ocr';
+                        preprocesarImagen(imageDataURL, function(processed) {
+                            Tesseract.recognize(processed, 'spa+eng', {}).then(function(result) {
+                                var texto = result.data.text;
+                                var div = document.createElement('div');
+                                div.className = 'resultado-ocr';
+                                div.innerHTML = '<div class="texto-extraido">' + texto.substring(0, 150) + '...</div>';
+                                itemEl.appendChild(div);
+                                var productos = extraerProductosDeTexto(texto);
+                                if (productos.length > 0) {
+                                    statusEl.textContent = '✅ ' + productos.length + ' prod';
+                                    statusEl.className = 'status success';
+                                    productos.forEach(function(prod) {
+                                        var existe = window.datos.ciclicos.some(function(p) { return p.codigo === prod.codigo; });
+                                        if (!existe) {
+                                            window.datos.ciclicos.push({
+                                                id: Date.now(),
+                                                codigo: prod.codigo,
+                                                nombre: prod.nombre,
+                                                categoria: prod.categoria || 'Otros',
+                                                cantidad: prod.cantidad || 1,
+                                                costo: 0
+                                            });
+                                            total++;
+                                            var span = document.createElement('span');
+                                            span.className = 'producto-nombre';
+                                            span.textContent = '📦 ' + prod.nombre;
+                                            itemEl.appendChild(span);
+                                        }
+                                    });
+                                } else {
+                                    statusEl.textContent = '❌ Sin productos';
+                                    statusEl.className = 'status error';
+                                }
+                                procesadas++;
+                                if (procesadas === files.length) {
+                                    window.Storage.set('ciclicos', window.datos.ciclicos);
+                                    window.renderizarCiclicos();
+                                    window.mostrarToast('✅ ' + total + ' productos detectados', '✅');
+                                }
+                            }).catch(function() {
+                                statusEl.textContent = '❌ Error OCR';
+                                statusEl.className = 'status error';
+                                procesadas++;
+                                if (procesadas === files.length) {
+                                    window.Storage.set('ciclicos', window.datos.ciclicos);
+                                    window.renderizarCiclicos();
+                                }
+                            });
+                        });
+                    }
+                    procesadas++;
+                    if (procesadas === files.length && !statusEl.textContent.includes('OCR')) {
+                        window.Storage.set('ciclicos', window.datos.ciclicos);
+                        window.renderizarCiclicos();
+                        if (total > 0) window.mostrarToast('✅ ' + total + ' productos detectados', '✅');
+                    }
+                });
+            };
+        })(i);
+        reader.readAsDataURL(file);
+    }
+    container.innerHTML = html;
+    window.mostrarToast('📷 Procesando ' + files.length + ' imágenes...', '📷');
+};
+
+// ============================================
+// PROCESAR PDF CON OCR
+// ============================================
+window.procesarPDFConOCR = function() {
+    var input = document.getElementById('ciclico-pdf');
+    var file = input.files[0];
+    var container = document.getElementById('ciclico-pdf-resultados');
+    var progressContainer = document.getElementById('ciclico-pdf-progreso');
+    var progressBar = document.getElementById('pdfProgressBar');
+    var progressText = document.getElementById('pdfProgressText');
+    if (!file) { window.mostrarToast('⚠️ Selecciona un PDF', '⚠️'); return; }
+    progressContainer.style.display = 'block';
+    progressBar.style.width = '0%';
+    progressText.textContent = '📄 Cargando PDF...';
+    container.innerHTML = '<p class="empty-message">⏳ Procesando...</p>';
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var pdfData = new Uint8Array(e.target.result);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        pdfjsLib.getDocument({data: pdfData}).promise.then(function(pdf) {
+            var totalPages = pdf.numPages;
+            var html = '', paginas = 0, totalProd = 0;
+            function procesarPagina(num) {
+                pdf.getPage(num).then(function(page) {
+                    var viewport = page.getViewport({scale: 2});
+                    var canvas = document.createElement('canvas');
+                    var ctx = canvas.getContext('2d');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    page.render({canvasContext: ctx, viewport: viewport}).promise.then(function() {
+                        var imgData = canvas.toDataURL('image/png');
+                        preprocesarImagen(imgData, function(processed) {
+                            Tesseract.recognize(processed, 'spa+eng', {}).then(function(result) {
+                                var texto = result.data.text;
+                                html += '<div class="resultado-ocr"><div class="texto-extraido">📄 Pág ' + num + ': ' + texto.substring(0, 100) + '...</div></div>';
+                                var productos = extraerProductosDeTexto(texto);
+                                productos.forEach(function(prod) {
+                                    var existe = window.datos.ciclicos.some(function(p) { return p.codigo === prod.codigo; });
+                                    if (!existe) {
+                                        window.datos.ciclicos.push({
+                                            id: Date.now(),
+                                            codigo: prod.codigo,
+                                            nombre: prod.nombre,
+                                            categoria: prod.categoria || 'Otros',
+                                            cantidad: prod.cantidad || 1,
+                                            costo: 0
+                                        });
+                                        totalProd++;
+                                    }
+                                });
+                                paginas++;
+                                var prog = Math.round((paginas / totalPages) * 100);
+                                progressBar.style.width = prog + '%';
+                                progressText.textContent = '📄 Página ' + paginas + '/' + totalPages + ' | ' + totalProd + ' productos';
+                                container.innerHTML = html;
+                                if (paginas === totalPages) {
+                                    window.Storage.set('ciclicos', window.datos.ciclicos);
+                                    window.renderizarCiclicos();
+                                    progressText.textContent = '✅ Completado. ' + totalProd + ' productos.';
+                                    window.mostrarToast('✅ ' + totalProd + ' productos extraídos', '✅');
+                                }
+                            }).catch(function() { paginas++; if (paginas === totalPages) { window.Storage.set('ciclicos', window.datos.ciclicos); window.renderizarCiclicos(); } });
+                        });
+                    }).catch(function() { paginas++; if (paginas === totalPages) { window.Storage.set('ciclicos', window.datos.ciclicos); window.renderizarCiclicos(); } });
+                }).catch(function() { paginas++; if (paginas === totalPages) { window.Storage.set('ciclicos', window.datos.ciclicos); window.renderizarCiclicos(); } });
+            }
+            for (var i = 1; i <= totalPages; i++) procesarPagina(i);
+        }).catch(function(err) {
+            progressText.textContent = '❌ Error: ' + err.message;
+            window.mostrarToast('❌ Error al cargar PDF', '❌');
+        });
+    };
+    reader.readAsArrayBuffer(file);
+};
+
+// ============================================
+// FUNCIONES DE 21 ALEATORIOS
+// ============================================
+window.generarAleatorios = function() {
+    var inventario = window.datos.inventario || [];
+    if (inventario.length === 0) { window.mostrarToast('⚠️ No hay productos en inventario', '⚠️'); return; }
+    if (inventario.length < 21) { window.mostrarToast('⚠️ Solo hay ' + inventario.length + ' productos', '⚠️'); return; }
+    var shuffled = [...inventario];
+    for (var i = shuffled.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    window.datos.aleatorios = shuffled.slice(0, 21);
+    window.Storage.set('aleatorios', window.datos.aleatorios);
+    window.renderizarAleatorios();
+    window.mostrarToast('🎲 21 productos aleatorios generados', '🎲');
+};
+
+window.renderizarAleatorios = function() {
+    var lista = document.getElementById('aleatorio-lista');
+    var count = document.getElementById('aleatorio-count');
+    var count2 = document.getElementById('aleatorio-count2');
+    var items = window.datos.aleatorios || [];
+    count.textContent = items.length + '/21';
+    count2.textContent = items.length + '/21';
+    if (items.length === 0) {
+        lista.innerHTML = '<p class="empty-message">Presiona "Generar 21 Aleatorios" para comenzar</p>';
+        document.getElementById('aleatorio-resumen').style.display = 'none';
+        return;
+    }
+    var html = '';
+    var totalCosto = 0;
+    items.forEach(function(p, i) {
+        var costoTotal = (p.costo || 0) * (p.cantidad || 0);
+        totalCosto += costoTotal;
+        html += '<div class="list-item">';
+        html += '  <div class="item-info">';
+        html += '    <div class="item-name">' + (i+1) + '. ' + p.nombre + '</div>';
+        html += '    <div class="item-detail">📦 ' + (p.cantidad || 0) + ' | 💰 $' + (p.costo || 0).toFixed(2) + ' | 🔢 ' + p.codigo + '</div>';
+        html += '  </div>';
+        html += '  <div class="item-actions">';
+        html += '    <button onclick="window.abrirModalEditarAleatorio(' + i + ')" class="edit-btn"><i class="fas fa-pen"></i></button>';
+        html += '  </div>';
+        html += '</div>';
+    });
+    lista.innerHTML = html;
+    var resumen = document.getElementById('aleatorio-resumen');
+    resumen.style.display = 'block';
+    resumen.innerHTML = '<div class="fila"><span class="label">📦 Total Productos</span><span class="valor">' + items.length + '/21</span></div>' +
+                        '<div class="fila"><span class="label">💰 Valor Total</span><span class="valor">$' + totalCosto.toFixed(2) + '</span></div>';
+};
+
+window.abrirModalEditarAleatorio = function(index) {
+    window.indiceEditando = index;
+    window.tipoEditando = 'aleatorio';
+    var producto = window.datos.aleatorios[index];
+    if (!producto) return;
+    document.getElementById('modalProductoNombre').textContent = '📦 ' + producto.nombre;
+    document.getElementById('modalCantidadInput').value = producto.cantidad || 1;
+    document.getElementById('modalCostoInput').value = producto.costo || 0;
+    document.getElementById('modalSistemaInput').value = producto.sistema || 0;
+    document.getElementById('modalEditar').style.display = 'flex';
+};
+
+window.limpiarAleatorios = function() {
+    if (confirm('¿Limpiar lista de aleatorios?')) {
+        window.datos.aleatorios = [];
+        window.Storage.set('aleatorios', []);
+        window.renderizarAleatorios();
+        window.mostrarToast('🗑️ Lista limpiada', '🗑️');
+    }
+};
+
+window.guardarAleatorios = function() {
+    var items = window.datos.aleatorios || [];
+    if (items.length === 0) { window.mostrarToast('⚠️ No hay productos', '⚠️'); return; }
+    var { jsPDF } = window.jspdf;
+    var doc = new jsPDF('p', 'pt', 'a4');
+    doc.setFontSize(16);
+    doc.setTextColor(255, 165, 0);
+    doc.text('🎲 21 PRODUCTOS ALEATORIOS NETO', 40, 50);
+    doc.setFontSize(10);
+    doc.setTextColor(200, 200, 200);
+    doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
+    doc.text('Total: ' + items.length + ' productos', 40, 85);
+    var totalValor = 0;
+    var tableData = items.map(function(p, i) {
+        var valor = (p.costo || 0) * (p.cantidad || 0);
+        totalValor += valor;
+        return [(i+1), p.nombre || '', p.cantidad || '0', '$' + (p.costo || 0).toFixed(2), '$' + valor.toFixed(2)];
+    });
+    doc.autoTable({
+        startY: 100,
+        head: [['#', 'Producto', 'Cantidad', 'Costo/Und', 'Total']],
+        body: tableData,
+        theme: 'dark',
+        styles: { textColor: [255,255,255], fontSize: 8 },
+        headStyles: { fillColor: [124, 58, 237] },
+        alternateRowStyles: { fillColor: [30, 41, 59] }
+    });
+    var finalY = doc.lastAutoTable.finalY + 20;
+    doc.setFontSize(12);
+    doc.setTextColor(255, 165, 0);
+    doc.text('💰 Valor Total: $' + totalValor.toFixed(2), 40, finalY);
+    // Enviar por WhatsApp
+    doc.save('aleatorios_neto.pdf');
+    var mensaje = '🎲 *21 PRODUCTOS ALEATORIOS NETO*\n';
+    mensaje += '📅 ' + new Date().toLocaleDateString() + '\n';
+    mensaje += '────────────────────\n\n';
+    items.forEach(function(p, i) {
+        var valor = (p.costo || 0) * (p.cantidad || 0);
+        mensaje += (i+1) + '. ' + p.nombre + '\n';
+        mensaje += '   📦 ' + p.cantidad + ' | 💰 $' + (p.costo || 0).toFixed(2) + ' | Total: $' + valor.toFixed(2) + '\n\n';
+    });
+    mensaje += '────────────────────\n';
+    mensaje += '💰 *Valor Total: $' + totalValor.toFixed(2) + '*\n';
+    mensaje += '🏪 Tiendas NETO';
+    var url = 'https://wa.me/529987313575?text=' + encodeURIComponent(mensaje);
+    window.open(url, '_blank');
+    window.mostrarToast('📤 PDF y WhatsApp enviados', '📤');
+};
+
+// ============================================
+// FUNCIONES DE INVENTARIO
+// ============================================
+window.agregarProductoInventario = function() {
+    var codigo = document.getElementById('inv-codigo').value.trim();
+    var nombre = document.getElementById('inv-nombre').value.trim();
+    var categoria = document.getElementById('inv-categoria').value;
+    var cantidad = parseInt(document.getElementById('inv-cantidad').value) || 1;
+    var costo = parseFloat(document.getElementById('inv-precio').value) || 0;
+    var sistema = parseInt(document.getElementById('inv-sistema').value) || 0;
+    if (!codigo || !nombre) { window.mostrarToast('⚠️ Completa código y nombre', '⚠️'); return; }
+    var catFinal = (categoria === 'Otros' || !categoria) ? window.detectarCategoria(nombre) : categoria;
+    var existente = window.datos.inventario.findIndex(function(p) { return p.codigo === codigo; });
+    if (existente !== -1) {
+        window.datos.inventario[existente].cantidad = cantidad;
+        window.datos.inventario[existente].costo = costo;
+        window.datos.inventario[existente].sistema = sistema;
+        window.datos.inventario[existente].nombre = nombre;
+        window.datos.inventario[existente].categoria = catFinal;
+    } else {
+        window.datos.inventario.push({
+            id: Date.now(),
+            codigo: codigo,
+            nombre: nombre,
+            categoria: catFinal,
+            cantidad: cantidad,
+            costo: costo,
+            sistema: sistema,
+            fechaRegistro: new Date().toISOString()
+        });
+    }
+    window.Storage.set('inventario', window.datos.inventario);
+    document.getElementById('inv-codigo').value = '';
+    document.getElementById('inv-nombre').value = '';
+    document.getElementById('inv-cantidad').value = '1';
+    document.getElementById('inv-precio').value = '0';
+    document.getElementById('inv-sistema').value = '1';
+    window.renderizarInventario();
+    window.mostrarToast('✅ Producto agregado', '✅');
+};
+
+window.renderizarInventario = function() {
+    var container = document.getElementById('inv-lista-categorias');
+    var totalCount = document.getElementById('inv-total-count');
+    var productos = window.datos.inventario || [];
+    totalCount.textContent = productos.length;
+    if (productos.length === 0) {
+        container.innerHTML = '<p class="empty-message">No hay productos registrados</p>';
+        document.getElementById('inv-resumen').style.display = 'none';
+        return;
+    }
+    var grupos = {};
+    productos.forEach(function(p) {
+        var cat = p.categoria || 'Sin categoría';
+        if (!grupos[cat]) grupos[cat] = [];
+        grupos[cat].push(p);
+    });
+    var categorias = Object.keys(grupos).sort();
+    var html = '';
+    var totalCosto = 0, totalSistema = 0, totalFaltante = 0, totalSobrante = 0;
+    categorias.forEach(function(cat) {
+        var items = grupos[cat];
+        html += '<div class="categoria-section">';
+        html += '  <div class="categoria-title"><span>' + cat + '</span><span class="count">' + items.length + ' productos</span></div>';
+        items.forEach(function(p) {
+            var dif = (p.cantidad || 0) - (p.sistema || 0);
+            var difValor = dif * (p.costo || 0);
+            if (difValor > 0) totalSobrante += difValor;
+            else totalFaltante += Math.abs(difValor);
+            totalCosto += (p.cantidad || 0) * (p.costo || 0);
+            totalSistema += (p.sistema || 0) * (p.costo || 0);
+            var claseDif = dif > 0 ? 'positiva' : (dif < 0 ? 'negativa' : 'cero');
+            html += '<div class="producto-item">';
+            html += '  <div class="nombre">' + p.nombre + '</div>';
+            html += '  <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">';
+            html += '    <span class="cantidad">📦 ' + p.cantidad + '</span>';
+            html += '    <span class="cantidad" style="color:#60a5fa;">📊 ' + (p.sistema || 0) + '</span>';
+            html += '    <span class="diferencia ' + claseDif + '">' + (dif >= 0 ? '+' : '') + dif + '</span>';
+            html += '    <span style="color:#94a3b8; font-size:0.6rem;">$' + (p.costo || 0).toFixed(2) + '</span>';
+            html += '    <button onclick="window.abrirModalEditarInventario(\'' + p.codigo + '\')" class="edit-btn" style="background:transparent; border:none; color:#f97316; cursor:pointer; padding:2px 4px;">';
+            html += '      <i class="fas fa-pen" style="font-size:0.6rem;"></i>';
+            html += '    </button>';
+            html += '    <button onclick="window.eliminarProductoInventario(\'' + p.codigo + '\')" style="background:transparent; border:none; color:#ef4444; cursor:pointer; padding:2px 4px;">';
+            html += '      <i class="fas fa-trash" style="font-size:0.6rem;"></i>';
+            html += '    </button>';
+            html += '  </div>';
+            html += '</div>';
+        });
+        html += '</div>';
+    });
+    container.innerHTML = html;
+    var resumen = document.getElementById('inv-resumen');
+    resumen.style.display = 'block';
+    resumen.innerHTML = '<div class="fila"><span class="label">📦 Productos</span><span class="valor">' + productos.length + '</span></div>' +
+                        '<div class="fila"><span class="label">💰 Valor Físico</span><span class="valor">$' + totalCosto.toFixed(2) + '</span></div>' +
+                        '<div class="fila"><span class="label">📊 Valor Sistema</span><span class="valor">$' + totalSistema.toFixed(2) + '</span></div>' +
+                        '<div class="fila total"><span class="label">🟢 Sobrante</span><span class="valor positiva">+$' + totalSobrante.toFixed(2) + '</span></div>' +
+                        '<div class="fila total"><span class="label">🔴 Faltante</span><span class="valor negativa">-$' + totalFaltante.toFixed(2) + '</span></div>' +
+                        '<div class="fila" style="border-top:2px solid #f97316; margin-top:4px; padding-top:6px;"><span class="label" style="color:#f97316; font-weight:700;">📊 Diferencia</span><span class="valor" style="color:' + (totalSobrante - totalFaltante >= 0 ? '#4ade80' : '#f87171') + '; font-weight:700;">$' + (totalSobrante - totalFaltante).toFixed(2) + '</span></div>';
+};
+
+window.abrirModalEditarInventario = function(codigo) {
+    var producto = window.datos.inventario.find(function(p) { return p.codigo === codigo; });
+    if (!producto) return;
+    var index = window.datos.inventario.indexOf(producto);
+    window.indiceEditando = index;
+    window.tipoEditando = 'inventario';
+    document.getElementById('modalProductoNombre').textContent = '📦 ' + producto.nombre;
+    document.getElementById('modalCantidadInput').value = producto.cantidad || 1;
+    document.getElementById('modalCostoInput').value = producto.costo || 0;
+    document.getElementById('modalSistemaInput').value = producto.sistema || 0;
+    document.getElementById('modalEditar').style.display = 'flex';
+};
+
+window.eliminarProductoInventario = function(codigo) {
+    if (confirm('¿Eliminar este producto del inventario?')) {
+        window.datos.inventario = window.datos.inventario.filter(function(p) { return p.codigo !== codigo; });
+        window.Storage.set('inventario', window.datos.inventario);
+        window.renderizarInventario();
+        window.actualizarBadges();
+        window.mostrarToast('🗑️ Producto eliminado', '🗑️');
+    }
+};
+
+window.finalizarInventario = function() {
+    var productos = window.datos.inventario || [];
+    if (productos.length === 0) { window.mostrarToast('⚠️ No hay productos', '⚠️'); return; }
+    var { jsPDF } = window.jspdf;
+    var doc = new jsPDF('p', 'pt', 'a4');
+    doc.setFontSize(16);
+    doc.setTextColor(255, 165, 0);
+    doc.text('📊 INVENTARIO NETO', 40, 50);
+    doc.setFontSize(10);
+    doc.setTextColor(200, 200, 200);
+    doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
+    doc.text('Hora: ' + new Date().toLocaleTimeString(), 40, 85);
+    doc.text('Usuario: ' + (window.usuarioActual ? window.usuarioActual.nombre : 'N/A'), 40, 100);
+    var totalCosto = 0, totalSistema = 0, totalSobrante = 0, totalFaltante = 0;
+    var tableData = productos.map(function(p) {
+        var dif = (p.cantidad || 0) - (p.sistema || 0);
+        var difValor = dif * (p.costo || 0);
+        if (difValor > 0) totalSobrante += difValor;
+        else totalFaltante += Math.abs(difValor);
+        totalCosto += (p.cantidad || 0) * (p.costo || 0);
+        totalSistema += (p.sistema || 0) * (p.costo || 0);
+        return [
+            p.nombre || '',
+            p.cantidad || '0',
+            p.sistema || '0',
+            dif,
+            '$' + (p.costo || 0).toFixed(2),
+            '$' + ((p.cantidad || 0) * (p.costo || 0)).toFixed(2),
+            p.categoria || 'Otros'
+        ];
+    });
+    doc.autoTable({
+        startY: 115,
+        head: [['Producto', 'Físico', 'Sistema', 'Dif', 'Costo/Und', 'Total', 'Categoría']],
+        body: tableData,
+        theme: 'dark',
+        styles: { textColor: [255,255,255], fontSize: 7 },
+        headStyles: { fillColor: [249, 115, 22] },
+        alternateRowStyles: { fillColor: [30, 41, 59] }
+    });
+    var finalY = doc.lastAutoTable.finalY + 20;
+    doc.setFontSize(11);
+    doc.setTextColor(255, 165, 0);
+    doc.text('💰 Valor Físico: $' + totalCosto.toFixed(2), 40, finalY);
+    doc.text('📊 Valor Sistema: $' + totalSistema.toFixed(2), 40, finalY + 18);
+    doc.setTextColor(74, 222, 128);
+    doc.text('🟢 Sobrante: +$' + totalSobrante.toFixed(2), 40, finalY + 36);
+    doc.setTextColor(248, 113, 113);
+    doc.text('🔴 Faltante: -$' + totalFaltante.toFixed(2), 40, finalY + 54);
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(12);
+    doc.text('📊 Diferencia Total: $' + (totalSobrante - totalFaltante).toFixed(2), 40, finalY + 76);
+    doc.save('inventario_neto.pdf');
+    // Enviar WhatsApp
+    var mensaje = '📊 *INVENTARIO NETO*\n';
+    mensaje += '📅 ' + new Date().toLocaleDateString() + '\n';
+    mensaje += '👤 ' + (window.usuarioActual ? window.usuarioActual.nombre : 'N/A') + '\n';
+    mensaje += '────────────────────\n\n';
+    productos.forEach(function(p) {
+        var dif = (p.cantidad || 0) - (p.sistema || 0);
+        mensaje += '• ' + p.nombre + '\n';
+        mensaje += '  📦 ' + p.cantidad + ' | 📊 ' + (p.sistema || 0) + ' | Dif: ' + (dif >= 0 ? '+' : '') + dif + '\n';
+        mensaje += '  💰 $' + (p.costo || 0).toFixed(2) + ' | Total: $' + ((p.cantidad || 0) * (p.costo || 0)).toFixed(2) + '\n\n';
+    });
+    mensaje += '────────────────────\n';
+    mensaje += '💰 Valor Físico: $' + totalCosto.toFixed(2) + '\n';
+    mensaje += '📊 Valor Sistema: $' + totalSistema.toFixed(2) + '\n';
+    mensaje += '🟢 Sobrante: +$' + totalSobrante.toFixed(2) + '\n';
+    mensaje += '🔴 Faltante: -$' + totalFaltante.toFixed(2) + '\n';
+    mensaje += '📊 Diferencia: $' + (totalSobrante - totalFaltante).toFixed(2) + '\n';
+    mensaje += '🏪 Tiendas NETO';
+    var url = 'https://wa.me/529987313575?text=' + encodeURIComponent(mensaje);
+    window.open(url, '_blank');
+    window.mostrarToast('📤 PDF y WhatsApp enviados', '📤');
+};
+
+// ============================================
+// MODAL DE EDICIÓN
+// ============================================
+window.cerrarModalEditar = function() {
+    document.getElementById('modalEditar').style.display = 'none';
+    window.indiceEditando = -1;
+};
+
+window.guardarModalEditar = function() {
+    var idx = window.indiceEditando;
+    var tipo = window.tipoEditando;
+    if (idx < 0) { window.cerrarModalEditar(); return; }
+    var cantidad = parseInt(document.getElementById('modalCantidadInput').value) || 0;
+    var costo = parseFloat(document.getElementById('modalCostoInput').value) || 0;
+    var sistema = parseInt(document.getElementById('modalSistemaInput').value) || 0;
+    if (tipo === 'ciclico' && window.datos.ciclicos[idx]) {
+        window.datos.ciclicos[idx].cantidad = cantidad;
+        window.datos.ciclicos[idx].costo = costo;
+        window.Storage.set('ciclicos', window.datos.ciclicos);
+        window.renderizarCiclicos();
+        window.mostrarToast('✅ Producto actualizado', '✅');
+    } else if (tipo === 'inventario' && window.datos.inventario[idx]) {
+        window.datos.inventario[idx].cantidad = cantidad;
+        window.datos.inventario[idx].costo = costo;
+        window.datos.inventario[idx].sistema = sistema;
+        window.Storage.set('inventario', window.datos.inventario);
+        window.renderizarInventario();
+        window.mostrarToast('✅ Producto actualizado', '✅');
+    } else if (tipo === 'aleatorio' && window.datos.aleatorios[idx]) {
+        window.datos.aleatorios[idx].cantidad = cantidad;
+        window.datos.aleatorios[idx].costo = costo;
+        window.datos.aleatorios[idx].sistema = sistema;
+        window.Storage.set('aleatorios', window.datos.aleatorios);
+        window.renderizarAleatorios();
+        window.mostrarToast('✅ Producto actualizado', '✅');
+    }
+    window.cerrarModalEditar();
+};
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') window.cerrarModalEditar();
+});
+
+// ============================================
+// FUNCIONES DE ESCANEO
+// ============================================
+window.activarEscaneo = function() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.capture = 'environment';
+    input.style.display = 'none';
+    input.onchange = function(e) {
+        var file = e.target.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                window.mostrarToast('📷 Procesando...', '📷');
+                window.leerCodigoBarras(ev.target.result, function(error, codigo) {
+                    if (error) { window.mostrarToast('❌ ' + error, '❌'); }
+                    else {
+                        window.mostrarToast('✅ Código: ' + codigo, '✅');
+                        var invInput = document.getElementById('inv-codigo');
+                        if (invInput && document.getElementById('screen-inventario').classList.contains('active')) {
+                            invInput.value = codigo;
+                        }
+                    }
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+        document.body.removeChild(input);
+    };
+    document.body.appendChild(input);
+    input.click();
+};
+
+window.enfocarInput = function(id) {
+    var input = document.getElementById(id);
+    if (input) input.focus();
+};
+
+// ============================================
+// FUNCIONES DE VISUALIZACIÓN
+// ============================================
+window.actualizarVisual = function() {
+    var inv = window.datos.inventario || [];
+    var cad = window.datos.caducidades || [];
+    var prom = window.datos.promociones || [];
+    var ale = window.datos.aleatorios || [];
+    var cic = window.datos.ciclicos || [];
+    document.getElementById('vis-total-productos').textContent = inv.length;
+    document.getElementById('vis-caducando').textContent = cad.length;
+    document.getElementById('vis-promociones').textContent = prom.length;
+    document.getElementById('vis-aleatorios').textContent = ale.length;
+    document.getElementById('vis-ciclicos').textContent = cic.length;
+    var totalValor = 0;
+    inv.forEach(function(p) { totalValor += (p.cantidad || 0) * (p.costo || 0); });
+    document.getElementById('vis-total-inventario').textContent = '$' + totalValor.toFixed(2);
+    var container = document.getElementById('vis-productos-recientes');
+    var recientes = inv.slice(-5).reverse();
+    if (recientes.length === 0) {
+        container.innerHTML = '<p class="empty-message">No hay productos registrados</p>';
+        return;
+    }
+    var html = '';
+    recientes.forEach(function(p) {
+        html += '<div class="list-item">';
+        html += '  <div class="item-info">';
+        html += '    <div class="item-name">' + p.nombre + '</div>';
+        html += '    <div class="item-detail">📦 ' + p.cantidad + ' | 💰 $' + (p.costo || 0).toFixed(2) + ' | 🏷️ ' + (p.categoria || 'Sin categoría') + '</div>';
+        html += '  </div>';
+        html += '</div>';
+    });
+    container.innerHTML = html;
+};
+
+// ============================================
+// RECORDATORIOS
+// ============================================
+function verificarRecordatorios() {
+    var ahora = new Date();
+    var horas = ahora.getHours();
+    var minutos = ahora.getMinutes();
+    var container = document.getElementById('recordatorio-container');
+    // Horarios: 3:20-3:30 y 22:20-22:30
+    var esHorario = (horas === 3 && minutos >= 20 && minutos <= 30) || (horas === 22 && minutos >= 20 && minutos <= 30);
+    if (esHorario) {
+        var mensaje = '⏰ No olvides cerrar sesión o checar tu salida en el sistema de la sucursal.';
+        container.innerHTML = '<div class="recordatorio">' +
+            '<span class="icono">⏰</span>' +
+            '<span class="mensaje">' + mensaje + '</span>' +
+            '<button class="btn-cerrar" onclick="document.getElementById(\'recordatorio-container\').innerHTML=\'\'">✕</button>' +
+            '</div>';
+    } else {
+        // Mostrar solo si hay recordatorio activo
+        if (container.innerHTML.includes('recordatorio')) {
+            // Mantener si ya estaba visible
+        }
+    }
+}
+
+// ============================================
+// FUNCIONES DE BACKUP
+// ============================================
+window.exportarDatos = function() {
+    var datos = {
+        inventario: window.datos.inventario,
+        promociones: window.datos.promociones,
+        caducidades: window.datos.caducidades,
+        ciclicos: window.datos.ciclicos,
+        aleatorios: window.datos.aleatorios,
+        fechaExportacion: new Date().toISOString()
+    };
+    var blob = new Blob([JSON.stringify(datos, null, 2)], {type: 'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'neto_backup_' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    window.mostrarToast('📥 Backup exportado', '📥');
+};
+
+window.importarDatos = function() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = function(e) {
+        var file = e.target.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    var datos = JSON.parse(ev.target.result);
+                    if (datos.inventario) window.datos.inventario = datos.inventario;
+                    if (datos.promociones) window.datos.promociones = datos.promociones;
+                    if (datos.caducidades) window.datos.caducidades = datos.caducidades;
+                    if (datos.ciclicos) window.datos.ciclicos = datos.ciclicos;
+                    if (datos.aleatorios) window.datos.aleatorios = datos.aleatorios;
+                    window.Storage.set('inventario', window.datos.inventario);
+                    window.Storage.set('promociones', window.datos.promociones);
+                    window.Storage.set('caducidades', window.datos.caducidades);
+                    window.Storage.set('ciclicos', window.datos.ciclicos);
+                    window.Storage.set('aleatorios', window.datos.aleatorios);
+                    window.renderizarInventario();
+                    window.renderizarPromociones();
+                    window.renderizarCaducidades();
+                    window.renderizarCiclicos();
+                    window.renderizarAleatorios();
+                    window.actualizarVisual();
+                    window.actualizarBadges();
+                    window.mostrarToast('✅ Datos importados', '✅');
+                } catch (error) {
+                    window.mostrarToast('❌ Archivo inválido', '❌');
+                }
+            };
+            reader.readAsText(file);
+        }
+    };
+    input.click();
+};
+
+window.limpiarTodosLosDatos = function() {
+    if (confirm('⚠️ ¿Eliminar TODOS los datos?') && confirm('⚠️ Confirmación final:')) {
+        window.datos.inventario = [];
+        window.datos.promociones = [];
+        window.datos.caducidades = [];
+        window.datos.ciclicos = [];
+        window.datos.aleatorios = [];
+        window.Storage.set('inventario', []);
+        window.Storage.set('promociones', []);
+        window.Storage.set('caducidades', []);
+        window.Storage.set('ciclicos', []);
+        window.Storage.set('aleatorios', []);
+        window.renderizarInventario();
+        window.renderizarPromociones();
+        window.renderizarCaducidades();
+        window.renderizarCiclicos();
+        window.renderizarAleatorios();
+        window.actualizarVisual();
+        window.actualizarBadges();
+        window.mostrarToast('🗑️ Todos los datos eliminados', '🗑️');
+    }
+};
+
+// ============================================
+// ACTUALIZACIÓN DE BADGES
+// ============================================
+window.actualizarBadges = function() {
+    document.getElementById('badge-promo').textContent = (window.datos.promociones || []).length;
+    document.getElementById('badge-cad').textContent = (window.datos.caducidades || []).length;
+    document.getElementById('badge-inv').textContent = (window.datos.inventario || []).length;
+};
+
+// ============================================
+// INSTALACIÓN DE APP
+// ============================================
+window.instalarApp = function() {
+    window.mostrarToast('📱 Abre Chrome → "Instalar app"', '📱');
+};
+
+// ============================================
+// INICIALIZACIÓN
+// ============================================
+window.initApp = function() {
+    console.log('🚀 Iniciando NETO Inventario');
+    window.datos.inventario = window.Storage.get('inventario', []);
+    window.datos.promociones = window.Storage.get('promociones', []);
+    window.datos.caducidades = window.Storage.get('caducidades', []);
+    window.datos.ciclicos = window.Storage.get('ciclicos', []);
+    window.datos.aleatorios = window.Storage.get('aleatorios', []);
+    window.renderizarPromociones();
+    window.renderizarCaducidades();
+    window.renderizarCiclicos();
+    window.renderizarInventario();
+    window.renderizarAleatorios();
+    window.actualizarBadges();
+    window.actualizarVisual();
+    window.showScreen('home');
+    // Verificar recordatorios cada minuto
+    setInterval(verificarRecordatorios, 60000);
+    verificarRecordatorios();
+    console.log('✅ App inicializada correctamente');
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.usuarioActual) window.initApp();
+});
+
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    if (window.usuarioActual) window.initApp();
+}
+</script>
+
 </body>
 </html>
