@@ -16,9 +16,7 @@
     <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <!-- jsPDF para generar PDFs -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <!-- jspdf-autotable para tablas en PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
     
     <style>
@@ -537,7 +535,6 @@
             overflow-y: auto;
         }
 
-        /* Modal de edición */
         .edit-modal {
             position: fixed;
             top: 0;
@@ -609,7 +606,6 @@
         }
         .edit-modal .modal-content .btn-group-modal .btn { flex: 1; }
 
-        /* Recordatorio */
         .recordatorio {
             background: #1e293b;
             border: 1px solid #f97316;
@@ -653,9 +649,6 @@
         .resumen-totales .fila.total { border-top: 2px solid #f97316; padding-top: 6px; margin-top: 4px; }
         .resumen-totales .fila.total .label { color: #f97316; font-weight: 700; }
         .resumen-totales .fila.total .valor { color: #f97316; font-size: 0.9rem; }
-
-        /* Scroll suave */
-        .smooth-scroll { scroll-behavior: smooth; }
 
         @media (max-width: 400px) {
             .main-menu { grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -958,7 +951,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label><i class="fas fa-box"></i> Cantidad Física (lo que tienes)</label>
+                    <label><i class="fas fa-box"></i> Cantidad Física</label>
                     <input type="number" id="ciclico-cantidad" placeholder="Cantidad" value="1" min="0" />
                 </div>
                 <div class="form-group">
@@ -1131,7 +1124,7 @@
                 </select>
             </div>
             <div class="form-group">
-                <label><i class="fas fa-box"></i> Cantidad Física (lo que tienes)</label>
+                <label><i class="fas fa-box"></i> Cantidad Física</label>
                 <input type="number" id="inv-cantidad" placeholder="Cantidad" value="1" min="0" />
             </div>
             <div class="form-group">
@@ -1139,7 +1132,7 @@
                 <input type="number" id="inv-precio" placeholder="Costo $0.00" step="0.01" value="0" />
             </div>
             <div class="form-group">
-                <label><i class="fas fa-database"></i> Cantidad en Sistema (lo que pide la tienda)</label>
+                <label><i class="fas fa-database"></i> Cantidad en Sistema</label>
                 <input type="number" id="inv-sistema" placeholder="Cantidad en sistema" value="1" min="0" />
             </div>
             <button class="btn btn-orange" onclick="window.agregarProductoInventario()">
@@ -1213,11 +1206,11 @@
 
         <div class="card">
             <div class="btn-group" style="display:flex; flex-direction:column; gap:4px;">
-                <button class="btn btn-secondary" onclick="window.exportarDatos()">
-                    <i class="fas fa-download"></i> Exportar Backup
+                <button class="btn btn-secondary" onclick="window.exportarDatosPDF()">
+                    <i class="fas fa-file-pdf"></i> Exportar Backup (PDF)
                 </button>
                 <button class="btn btn-secondary" onclick="window.importarDatos()">
-                    <i class="fas fa-upload"></i> Importar Backup
+                    <i class="fas fa-upload"></i> Importar Backup (JSON)
                 </button>
                 <button class="btn btn-danger" onclick="window.limpiarTodosLosDatos()">
                     <i class="fas fa-trash-alt"></i> Limpiar Datos
@@ -1229,7 +1222,7 @@
 </div>
 
 <!-- ========================================== -->
-<!-- MODAL PARA EDITAR CANTIDAD                -->
+<!-- MODAL PARA EDITAR                         -->
 <!-- ========================================== -->
 <div id="modalEditar" style="display:none;" class="edit-modal">
     <div class="modal-content">
@@ -1278,16 +1271,11 @@ window.mostrarToast = function(mensaje, icono = 'ℹ️') {
     var container = document.getElementById('toastContainer');
     var message = document.getElementById('toastMessage');
     var icon = document.getElementById('toastIcon');
-    
     message.textContent = mensaje;
     icon.textContent = icono;
-    
     container.classList.add('show');
     clearTimeout(window.toastTimeout);
-    
-    window.toastTimeout = setTimeout(function() {
-        container.classList.remove('show');
-    }, 3500);
+    window.toastTimeout = setTimeout(function() { container.classList.remove('show'); }, 3500);
 };
 
 // ============================================
@@ -1301,18 +1289,11 @@ window.leerCodigoBarras = function(imagenDataURL, callback) {
             numOfWorkers: 0,
             inputStream: { size: 800, singleChannel: false },
             decoder: {
-                readers: [
-                    'code_128_reader', 'ean_reader', 'ean_8_reader',
-                    'code_39_reader', 'code_39_vin_reader', 'codabar_reader',
-                    'upc_reader', 'upc_e_reader', 'i2of5_reader'
-                ]
+                readers: ['code_128_reader', 'ean_reader', 'ean_8_reader', 'code_39_reader', 'code_39_vin_reader', 'codabar_reader', 'upc_reader', 'upc_e_reader', 'i2of5_reader']
             }
         }, function(result) {
-            if (result && result.codeResult) {
-                callback(null, result.codeResult.code);
-            } else {
-                callback('No se pudo leer el código', null);
-            }
+            if (result && result.codeResult) { callback(null, result.codeResult.code); }
+            else { callback('No se pudo leer el código', null); }
         });
     };
     img.onerror = function() { callback('Error al cargar imagen', null); };
@@ -1365,7 +1346,6 @@ function preprocesarImagen(imageDataURL, callback) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        
         var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         var data = imageData.data;
         for (var i = 0; i < data.length; i += 4) {
@@ -1394,7 +1374,6 @@ function extraerProductosDeTexto(texto) {
         'CABRITO','CHOCOLATE','CARAMELO','ENCHILADO','HIELO',
         'ROMA','BEST','PINOL','FABULOSO','DANONINO','DANETTE','LALA'
     ];
-    
     for (var i = 0; i < lineas.length; i++) {
         var linea = lineas[i].trim();
         if (linea.length < 5) continue;
@@ -1411,13 +1390,10 @@ function extraerProductosDeTexto(texto) {
             }
             if (nombre.length > 2 && codigo.length >= 6 && esProducto) {
                 var existe = productos.some(function(p) { return p.codigo === codigo; });
-                if (!existe) {
-                    productos.push({ codigo: codigo, nombre: nombre, cantidad: cantidad || 1, categoria: window.detectarCategoria(nombre) });
-                }
+                if (!existe) { productos.push({ codigo: codigo, nombre: nombre, cantidad: cantidad || 1, categoria: window.detectarCategoria(nombre) }); }
             }
         }
     }
-    
     if (productos.length === 0) {
         for (var j = 0; j < lineas.length; j++) {
             var linea = lineas[j].trim();
@@ -1572,19 +1548,15 @@ window.eliminarPromocion = function(index) {
 
 window.generarPDFPromociones = function() {
     var items = window.datos.promociones || [];
-    if (items.length === 0) { window.mostrarToast('⚠️ No hay promociones para exportar', '⚠️'); return; }
+    if (items.length === 0) { window.mostrarToast('⚠️ No hay promociones', '⚠️'); return; }
     var { jsPDF } = window.jspdf;
     var doc = new jsPDF('p', 'pt', 'a4');
-    doc.setFontSize(16);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(16); doc.setTextColor(255, 165, 0);
     doc.text('🏷️ PROMOCIONES NETO', 40, 50);
-    doc.setFontSize(10);
-    doc.setTextColor(200, 200, 200);
+    doc.setFontSize(10); doc.setTextColor(200, 200, 200);
     doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
     doc.text('Total: ' + items.length + ' promociones', 40, 85);
-    var tableData = items.map(function(p) {
-        return [p.nombre || '', p.precio || '', p.existencia || '0'];
-    });
+    var tableData = items.map(function(p) { return [p.nombre || '', p.precio || '', p.existencia || '0']; });
     doc.autoTable({
         startY: 100,
         head: [['Producto', 'Promoción', 'Existencia']],
@@ -1603,9 +1575,7 @@ window.generarPDFPromociones = function() {
 // ============================================
 window.activarEscaneoParaCaducidad = function() {
     var input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.capture = 'environment';
+    input.type = 'file'; input.accept = 'image/*'; input.capture = 'environment';
     input.style.display = 'none';
     input.onchange = function(e) {
         var file = e.target.files[0];
@@ -1699,14 +1669,12 @@ window.limpiarCaducidades = function() {
 
 window.generarPDFCaducidades = function() {
     var items = window.datos.caducidades || [];
-    if (items.length === 0) { window.mostrarToast('⚠️ No hay productos para exportar', '⚠️'); return; }
+    if (items.length === 0) { window.mostrarToast('⚠️ No hay productos', '⚠️'); return; }
     var { jsPDF } = window.jspdf;
     var doc = new jsPDF('p', 'pt', 'a4');
-    doc.setFontSize(16);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(16); doc.setTextColor(255, 165, 0);
     doc.text('⏰ CADUCIDADES NETO', 40, 50);
-    doc.setFontSize(10);
-    doc.setTextColor(200, 200, 200);
+    doc.setFontSize(10); doc.setTextColor(200, 200, 200);
     doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
     var totalValor = 0;
     var tableData = items.map(function(p) {
@@ -1724,8 +1692,7 @@ window.generarPDFCaducidades = function() {
         alternateRowStyles: { fillColor: [30, 41, 59] }
     });
     var finalY = doc.lastAutoTable.finalY + 20;
-    doc.setFontSize(12);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(12); doc.setTextColor(255, 165, 0);
     doc.text('💰 Valor Total: $' + totalValor.toFixed(2), 40, finalY);
     doc.save('caducidades_neto.pdf');
     window.mostrarToast('📄 PDF generado', '📄');
@@ -1806,8 +1773,7 @@ window.renderizarCiclicos = function() {
 };
 
 window.abrirModalEditarCiclico = function(index) {
-    window.indiceEditando = index;
-    window.tipoEditando = 'ciclico';
+    window.indiceEditando = index; window.tipoEditando = 'ciclico';
     var producto = window.datos.ciclicos[index];
     if (!producto) return;
     document.getElementById('modalProductoNombre').textContent = '📦 ' + producto.nombre;
@@ -1830,7 +1796,6 @@ window.guardarConteoCiclico = function() {
     if (!window.datos.ciclicos || window.datos.ciclicos.length === 0) {
         window.mostrarToast('⚠️ No hay productos', '⚠️'); return;
     }
-    // Guardar en inventario
     window.datos.ciclicos.forEach(function(item) {
         var existente = window.datos.inventario.find(function(p) { return p.codigo === item.codigo; });
         if (existente) {
@@ -1862,11 +1827,9 @@ window.generarPDFCiclico = function() {
     if (items.length === 0) { window.mostrarToast('⚠️ No hay productos', '⚠️'); return; }
     var { jsPDF } = window.jspdf;
     var doc = new jsPDF('p', 'pt', 'a4');
-    doc.setFontSize(16);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(16); doc.setTextColor(255, 165, 0);
     doc.text('🔄 CONTEO CÍCLICO NETO', 40, 50);
-    doc.setFontSize(10);
-    doc.setTextColor(200, 200, 200);
+    doc.setFontSize(10); doc.setTextColor(200, 200, 200);
     doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
     var totalValor = 0;
     var tableData = items.map(function(p) {
@@ -1884,8 +1847,7 @@ window.generarPDFCiclico = function() {
         alternateRowStyles: { fillColor: [30, 41, 59] }
     });
     var finalY = doc.lastAutoTable.finalY + 20;
-    doc.setFontSize(12);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(12); doc.setTextColor(255, 165, 0);
     doc.text('💰 Valor Total: $' + totalValor.toFixed(2), 40, finalY);
     doc.save('ciclico_neto.pdf');
     window.mostrarToast('📄 PDF generado', '📄');
@@ -2131,8 +2093,7 @@ window.renderizarAleatorios = function() {
 };
 
 window.abrirModalEditarAleatorio = function(index) {
-    window.indiceEditando = index;
-    window.tipoEditando = 'aleatorio';
+    window.indiceEditando = index; window.tipoEditando = 'aleatorio';
     var producto = window.datos.aleatorios[index];
     if (!producto) return;
     document.getElementById('modalProductoNombre').textContent = '📦 ' + producto.nombre;
@@ -2156,11 +2117,9 @@ window.guardarAleatorios = function() {
     if (items.length === 0) { window.mostrarToast('⚠️ No hay productos', '⚠️'); return; }
     var { jsPDF } = window.jspdf;
     var doc = new jsPDF('p', 'pt', 'a4');
-    doc.setFontSize(16);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(16); doc.setTextColor(255, 165, 0);
     doc.text('🎲 21 PRODUCTOS ALEATORIOS NETO', 40, 50);
-    doc.setFontSize(10);
-    doc.setTextColor(200, 200, 200);
+    doc.setFontSize(10); doc.setTextColor(200, 200, 200);
     doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
     doc.text('Total: ' + items.length + ' productos', 40, 85);
     var totalValor = 0;
@@ -2179,10 +2138,8 @@ window.guardarAleatorios = function() {
         alternateRowStyles: { fillColor: [30, 41, 59] }
     });
     var finalY = doc.lastAutoTable.finalY + 20;
-    doc.setFontSize(12);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(12); doc.setTextColor(255, 165, 0);
     doc.text('💰 Valor Total: $' + totalValor.toFixed(2), 40, finalY);
-    // Enviar por WhatsApp
     doc.save('aleatorios_neto.pdf');
     var mensaje = '🎲 *21 PRODUCTOS ALEATORIOS NETO*\n';
     mensaje += '📅 ' + new Date().toLocaleDateString() + '\n';
@@ -2293,20 +2250,20 @@ window.renderizarInventario = function() {
     container.innerHTML = html;
     var resumen = document.getElementById('inv-resumen');
     resumen.style.display = 'block';
+    var diferencia = totalSobrante - totalFaltante;
     resumen.innerHTML = '<div class="fila"><span class="label">📦 Productos</span><span class="valor">' + productos.length + '</span></div>' +
                         '<div class="fila"><span class="label">💰 Valor Físico</span><span class="valor">$' + totalCosto.toFixed(2) + '</span></div>' +
                         '<div class="fila"><span class="label">📊 Valor Sistema</span><span class="valor">$' + totalSistema.toFixed(2) + '</span></div>' +
                         '<div class="fila total"><span class="label">🟢 Sobrante</span><span class="valor positiva">+$' + totalSobrante.toFixed(2) + '</span></div>' +
                         '<div class="fila total"><span class="label">🔴 Faltante</span><span class="valor negativa">-$' + totalFaltante.toFixed(2) + '</span></div>' +
-                        '<div class="fila" style="border-top:2px solid #f97316; margin-top:4px; padding-top:6px;"><span class="label" style="color:#f97316; font-weight:700;">📊 Diferencia</span><span class="valor" style="color:' + (totalSobrante - totalFaltante >= 0 ? '#4ade80' : '#f87171') + '; font-weight:700;">$' + (totalSobrante - totalFaltante).toFixed(2) + '</span></div>';
+                        '<div class="fila" style="border-top:2px solid #f97316; margin-top:4px; padding-top:6px;"><span class="label" style="color:#f97316; font-weight:700;">📊 Diferencia</span><span class="valor" style="color:' + (diferencia >= 0 ? '#4ade80' : '#f87171') + '; font-weight:700;">$' + diferencia.toFixed(2) + '</span></div>';
 };
 
 window.abrirModalEditarInventario = function(codigo) {
     var producto = window.datos.inventario.find(function(p) { return p.codigo === codigo; });
     if (!producto) return;
     var index = window.datos.inventario.indexOf(producto);
-    window.indiceEditando = index;
-    window.tipoEditando = 'inventario';
+    window.indiceEditando = index; window.tipoEditando = 'inventario';
     document.getElementById('modalProductoNombre').textContent = '📦 ' + producto.nombre;
     document.getElementById('modalCantidadInput').value = producto.cantidad || 1;
     document.getElementById('modalCostoInput').value = producto.costo || 0;
@@ -2329,11 +2286,9 @@ window.finalizarInventario = function() {
     if (productos.length === 0) { window.mostrarToast('⚠️ No hay productos', '⚠️'); return; }
     var { jsPDF } = window.jspdf;
     var doc = new jsPDF('p', 'pt', 'a4');
-    doc.setFontSize(16);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(16); doc.setTextColor(255, 165, 0);
     doc.text('📊 INVENTARIO NETO', 40, 50);
-    doc.setFontSize(10);
-    doc.setTextColor(200, 200, 200);
+    doc.setFontSize(10); doc.setTextColor(200, 200, 200);
     doc.text('Fecha: ' + new Date().toLocaleDateString(), 40, 70);
     doc.text('Hora: ' + new Date().toLocaleTimeString(), 40, 85);
     doc.text('Usuario: ' + (window.usuarioActual ? window.usuarioActual.nombre : 'N/A'), 40, 100);
@@ -2345,15 +2300,7 @@ window.finalizarInventario = function() {
         else totalFaltante += Math.abs(difValor);
         totalCosto += (p.cantidad || 0) * (p.costo || 0);
         totalSistema += (p.sistema || 0) * (p.costo || 0);
-        return [
-            p.nombre || '',
-            p.cantidad || '0',
-            p.sistema || '0',
-            dif,
-            '$' + (p.costo || 0).toFixed(2),
-            '$' + ((p.cantidad || 0) * (p.costo || 0)).toFixed(2),
-            p.categoria || 'Otros'
-        ];
+        return [p.nombre || '', p.cantidad || '0', p.sistema || '0', dif, '$' + (p.costo || 0).toFixed(2), '$' + ((p.cantidad || 0) * (p.costo || 0)).toFixed(2), p.categoria || 'Otros'];
     });
     doc.autoTable({
         startY: 115,
@@ -2365,8 +2312,7 @@ window.finalizarInventario = function() {
         alternateRowStyles: { fillColor: [30, 41, 59] }
     });
     var finalY = doc.lastAutoTable.finalY + 20;
-    doc.setFontSize(11);
-    doc.setTextColor(255, 165, 0);
+    doc.setFontSize(11); doc.setTextColor(255, 165, 0);
     doc.text('💰 Valor Físico: $' + totalCosto.toFixed(2), 40, finalY);
     doc.text('📊 Valor Sistema: $' + totalSistema.toFixed(2), 40, finalY + 18);
     doc.setTextColor(74, 222, 128);
@@ -2375,9 +2321,9 @@ window.finalizarInventario = function() {
     doc.text('🔴 Faltante: -$' + totalFaltante.toFixed(2), 40, finalY + 54);
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(12);
-    doc.text('📊 Diferencia Total: $' + (totalSobrante - totalFaltante).toFixed(2), 40, finalY + 76);
+    var diferencia = totalSobrante - totalFaltante;
+    doc.text('📊 Diferencia Total: $' + diferencia.toFixed(2), 40, finalY + 76);
     doc.save('inventario_neto.pdf');
-    // Enviar WhatsApp
     var mensaje = '📊 *INVENTARIO NETO*\n';
     mensaje += '📅 ' + new Date().toLocaleDateString() + '\n';
     mensaje += '👤 ' + (window.usuarioActual ? window.usuarioActual.nombre : 'N/A') + '\n';
@@ -2393,7 +2339,7 @@ window.finalizarInventario = function() {
     mensaje += '📊 Valor Sistema: $' + totalSistema.toFixed(2) + '\n';
     mensaje += '🟢 Sobrante: +$' + totalSobrante.toFixed(2) + '\n';
     mensaje += '🔴 Faltante: -$' + totalFaltante.toFixed(2) + '\n';
-    mensaje += '📊 Diferencia: $' + (totalSobrante - totalFaltante).toFixed(2) + '\n';
+    mensaje += '📊 Diferencia: $' + diferencia.toFixed(2) + '\n';
     mensaje += '🏪 Tiendas NETO';
     var url = 'https://wa.me/529987313575?text=' + encodeURIComponent(mensaje);
     window.open(url, '_blank');
@@ -2448,9 +2394,7 @@ document.addEventListener('keydown', function(e) {
 // ============================================
 window.activarEscaneo = function() {
     var input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.capture = 'environment';
+    input.type = 'file'; input.accept = 'image/*'; input.capture = 'environment';
     input.style.display = 'none';
     input.onchange = function(e) {
         var file = e.target.files[0];
@@ -2480,6 +2424,294 @@ window.activarEscaneo = function() {
 window.enfocarInput = function(id) {
     var input = document.getElementById(id);
     if (input) input.focus();
+};
+
+// ============================================
+// EXPORTAR BACKUP EN PDF (NUEVO)
+// ============================================
+window.exportarDatosPDF = function() {
+    var { jsPDF } = window.jspdf;
+    var doc = new jsPDF('p', 'pt', 'a4');
+    
+    // Título
+    doc.setFontSize(18);
+    doc.setTextColor(255, 165, 0);
+    doc.text('📦 BACKUP NETO - REPORTE COMPLETO', 40, 50);
+    doc.setFontSize(10);
+    doc.setTextColor(200, 200, 200);
+    doc.text('Fecha de exportación: ' + new Date().toLocaleString(), 40, 70);
+    doc.text('Usuario: ' + (window.usuarioActual ? window.usuarioActual.nombre : 'N/A'), 40, 85);
+    
+    var y = 100;
+    
+    // 1. INVENTARIO
+    var inventario = window.datos.inventario || [];
+    doc.setFontSize(14);
+    doc.setTextColor(255, 165, 0);
+    doc.text('📊 INVENTARIO (' + inventario.length + ' productos)', 40, y);
+    y += 15;
+    
+    if (inventario.length > 0) {
+        var invData = inventario.map(function(p) {
+            var dif = (p.cantidad || 0) - (p.sistema || 0);
+            return [p.nombre || '', p.cantidad || '0', p.sistema || '0', dif, '$' + (p.costo || 0).toFixed(2), p.categoria || 'Otros'];
+        });
+        doc.autoTable({
+            startY: y,
+            head: [['Producto', 'Físico', 'Sistema', 'Dif', 'Costo', 'Categoría']],
+            body: invData,
+            theme: 'dark',
+            styles: { textColor: [255,255,255], fontSize: 7 },
+            headStyles: { fillColor: [249, 115, 22] },
+            alternateRowStyles: { fillColor: [30, 41, 59] },
+            margin: { left: 40, right: 40 }
+        });
+        y = doc.lastAutoTable.finalY + 15;
+    } else {
+        doc.setFontSize(10);
+        doc.setTextColor(200, 200, 200);
+        doc.text('Sin productos en inventario', 40, y);
+        y += 15;
+    }
+    
+    // 2. CADUCIDADES
+    var caducidades = window.datos.caducidades || [];
+    doc.setFontSize(14);
+    doc.setTextColor(255, 165, 0);
+    doc.text('⏰ CADUCIDADES (' + caducidades.length + ' productos)', 40, y);
+    y += 15;
+    
+    if (caducidades.length > 0) {
+        var cadData = caducidades.map(function(p) {
+            return [p.nombre || '', p.fecha || '', p.cantidad || '0', '$' + (p.costo || 0).toFixed(2), p.codigo || ''];
+        });
+        doc.autoTable({
+            startY: y,
+            head: [['Producto', 'Caducidad', 'Cantidad', 'Costo', 'Código']],
+            body: cadData,
+            theme: 'dark',
+            styles: { textColor: [255,255,255], fontSize: 7 },
+            headStyles: { fillColor: [248, 113, 113] },
+            alternateRowStyles: { fillColor: [30, 41, 59] },
+            margin: { left: 40, right: 40 }
+        });
+        y = doc.lastAutoTable.finalY + 15;
+    } else {
+        doc.setFontSize(10);
+        doc.setTextColor(200, 200, 200);
+        doc.text('Sin productos con caducidad', 40, y);
+        y += 15;
+    }
+    
+    // 3. PROMOCIONES
+    var promociones = window.datos.promociones || [];
+    doc.setFontSize(14);
+    doc.setTextColor(255, 165, 0);
+    doc.text('🏷️ PROMOCIONES (' + promociones.length + ')', 40, y);
+    y += 15;
+    
+    if (promociones.length > 0) {
+        var promData = promociones.map(function(p) {
+            return [p.nombre || '', p.precio || '', p.existencia || '0'];
+        });
+        doc.autoTable({
+            startY: y,
+            head: [['Producto', 'Promoción', 'Existencia']],
+            body: promData,
+            theme: 'dark',
+            styles: { textColor: [255,255,255], fontSize: 7 },
+            headStyles: { fillColor: [251, 191, 36] },
+            alternateRowStyles: { fillColor: [30, 41, 59] },
+            margin: { left: 40, right: 40 }
+        });
+        y = doc.lastAutoTable.finalY + 15;
+    } else {
+        doc.setFontSize(10);
+        doc.setTextColor(200, 200, 200);
+        doc.text('Sin promociones registradas', 40, y);
+        y += 15;
+    }
+    
+    // 4. CÍCLICOS
+    var ciclicos = window.datos.ciclicos || [];
+    doc.setFontSize(14);
+    doc.setTextColor(255, 165, 0);
+    doc.text('🔄 CONTEO CÍCLICO (' + ciclicos.length + ' productos)', 40, y);
+    y += 15;
+    
+    if (ciclicos.length > 0) {
+        var cicData = ciclicos.map(function(p) {
+            return [p.nombre || '', p.cantidad || '0', '$' + (p.costo || 0).toFixed(2), p.categoria || 'Otros', p.codigo || ''];
+        });
+        doc.autoTable({
+            startY: y,
+            head: [['Producto', 'Cantidad', 'Costo', 'Categoría', 'Código']],
+            body: cicData,
+            theme: 'dark',
+            styles: { textColor: [255,255,255], fontSize: 7 },
+            headStyles: { fillColor: [249, 115, 22] },
+            alternateRowStyles: { fillColor: [30, 41, 59] },
+            margin: { left: 40, right: 40 }
+        });
+        y = doc.lastAutoTable.finalY + 15;
+    } else {
+        doc.setFontSize(10);
+        doc.setTextColor(200, 200, 200);
+        doc.text('Sin productos en conteo cíclico', 40, y);
+        y += 15;
+    }
+    
+    // 5. ALEATORIOS
+    var aleatorios = window.datos.aleatorios || [];
+    doc.setFontSize(14);
+    doc.setTextColor(255, 165, 0);
+    doc.text('🎲 21 ALEATORIOS (' + aleatorios.length + '/21 productos)', 40, y);
+    y += 15;
+    
+    if (aleatorios.length > 0) {
+        var aleData = aleatorios.map(function(p, i) {
+            return [(i+1), p.nombre || '', p.cantidad || '0', '$' + (p.costo || 0).toFixed(2), p.categoria || 'Otros'];
+        });
+        doc.autoTable({
+            startY: y,
+            head: [['#', 'Producto', 'Cantidad', 'Costo', 'Categoría']],
+            body: aleData,
+            theme: 'dark',
+            styles: { textColor: [255,255,255], fontSize: 7 },
+            headStyles: { fillColor: [124, 58, 237] },
+            alternateRowStyles: { fillColor: [30, 41, 59] },
+            margin: { left: 40, right: 40 }
+        });
+        y = doc.lastAutoTable.finalY + 15;
+    } else {
+        doc.setFontSize(10);
+        doc.setTextColor(200, 200, 200);
+        doc.text('Sin productos aleatorios', 40, y);
+        y += 15;
+    }
+    
+    // Resumen final
+    doc.addPage();
+    doc.setFontSize(16);
+    doc.setTextColor(255, 165, 0);
+    doc.text('📊 RESUMEN GENERAL', 40, 50);
+    doc.setFontSize(11);
+    doc.setTextColor(200, 200, 200);
+    var totalInvValor = 0;
+    inventario.forEach(function(p) { totalInvValor += (p.cantidad || 0) * (p.costo || 0); });
+    var totalCadValor = 0;
+    caducidades.forEach(function(p) { totalCadValor += (p.cantidad || 0) * (p.costo || 0); });
+    var totalCicValor = 0;
+    ciclicos.forEach(function(p) { totalCicValor += (p.cantidad || 0) * (p.costo || 0); });
+    var totalAleValor = 0;
+    aleatorios.forEach(function(p) { totalAleValor += (p.cantidad || 0) * (p.costo || 0); });
+    
+    var resumenData = [
+        ['📦 Inventario', inventario.length + ' productos', '$' + totalInvValor.toFixed(2)],
+        ['⏰ Caducidades', caducidades.length + ' productos', '$' + totalCadValor.toFixed(2)],
+        ['🏷️ Promociones', promociones.length + ' promociones', ''],
+        ['🔄 Cíclicos', ciclicos.length + ' productos', '$' + totalCicValor.toFixed(2)],
+        ['🎲 Aleatorios', aleatorios.length + '/21 productos', '$' + totalAleValor.toFixed(2)]
+    ];
+    doc.autoTable({
+        startY: 70,
+        head: [['Sección', 'Cantidad', 'Valor Total']],
+        body: resumenData,
+        theme: 'dark',
+        styles: { textColor: [255,255,255], fontSize: 10 },
+        headStyles: { fillColor: [249, 115, 22] },
+        alternateRowStyles: { fillColor: [30, 41, 59] },
+        margin: { left: 40, right: 40 }
+    });
+    
+    var finalY = doc.lastAutoTable.finalY + 30;
+    doc.setFontSize(12);
+    doc.setTextColor(255, 165, 0);
+    doc.text('📅 Exportado: ' + new Date().toLocaleString(), 40, finalY);
+    doc.text('👤 Usuario: ' + (window.usuarioActual ? window.usuarioActual.nombre : 'N/A'), 40, finalY + 18);
+    doc.setTextColor(200, 200, 200);
+    doc.setFontSize(8);
+    doc.text('🔒 NETO Inventario - Sistema de Gestión', 40, finalY + 40);
+    
+    doc.save('neto_backup_completo.pdf');
+    window.mostrarToast('📄 Backup PDF generado', '📄');
+};
+
+// ============================================
+// IMPORTAR DATOS (JSON)
+// ============================================
+window.importarDatos = function() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = function(e) {
+        var file = e.target.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    var datos = JSON.parse(ev.target.result);
+                    if (datos.inventario) window.datos.inventario = datos.inventario;
+                    if (datos.promociones) window.datos.promociones = datos.promociones;
+                    if (datos.caducidades) window.datos.caducidades = datos.caducidades;
+                    if (datos.ciclicos) window.datos.ciclicos = datos.ciclicos;
+                    if (datos.aleatorios) window.datos.aleatorios = datos.aleatorios;
+                    window.Storage.set('inventario', window.datos.inventario);
+                    window.Storage.set('promociones', window.datos.promociones);
+                    window.Storage.set('caducidades', window.datos.caducidades);
+                    window.Storage.set('ciclicos', window.datos.ciclicos);
+                    window.Storage.set('aleatorios', window.datos.aleatorios);
+                    window.renderizarInventario();
+                    window.renderizarPromociones();
+                    window.renderizarCaducidades();
+                    window.renderizarCiclicos();
+                    window.renderizarAleatorios();
+                    window.actualizarVisual();
+                    window.actualizarBadges();
+                    window.mostrarToast('✅ Datos importados', '✅');
+                } catch (error) {
+                    window.mostrarToast('❌ Archivo inválido', '❌');
+                }
+            };
+            reader.readAsText(file);
+        }
+    };
+    input.click();
+};
+
+// ============================================
+// LIMPIAR DATOS
+// ============================================
+window.limpiarTodosLosDatos = function() {
+    if (confirm('⚠️ ¿Eliminar TODOS los datos?') && confirm('⚠️ Confirmación final:')) {
+        window.datos.inventario = [];
+        window.datos.promociones = [];
+        window.datos.caducidades = [];
+        window.datos.ciclicos = [];
+        window.datos.aleatorios = [];
+        window.Storage.set('inventario', []);
+        window.Storage.set('promociones', []);
+        window.Storage.set('caducidades', []);
+        window.Storage.set('ciclicos', []);
+        window.Storage.set('aleatorios', []);
+        window.renderizarInventario();
+        window.renderizarPromociones();
+        window.renderizarCaducidades();
+        window.renderizarCiclicos();
+        window.renderizarAleatorios();
+        window.actualizarVisual();
+        window.actualizarBadges();
+        window.mostrarToast('🗑️ Todos los datos eliminados', '🗑️');
+    }
+};
+
+// ============================================
+// ACTUALIZACIÓN DE BADGES
+// ============================================
+window.actualizarBadges = function() {
+    document.getElementById('badge-promo').textContent = (window.datos.promociones || []).length;
+    document.getElementById('badge-cad').textContent = (window.datos.caducidades || []).length;
+    document.getElementById('badge-inv').textContent = (window.datos.inventario || []).length;
 };
 
 // ============================================
@@ -2525,7 +2757,6 @@ function verificarRecordatorios() {
     var horas = ahora.getHours();
     var minutos = ahora.getMinutes();
     var container = document.getElementById('recordatorio-container');
-    // Horarios: 3:20-3:30 y 22:20-22:30
     var esHorario = (horas === 3 && minutos >= 20 && minutos <= 30) || (horas === 22 && minutos >= 20 && minutos <= 30);
     if (esHorario) {
         var mensaje = '⏰ No olvides cerrar sesión o checar tu salida en el sistema de la sucursal.';
@@ -2534,106 +2765,8 @@ function verificarRecordatorios() {
             '<span class="mensaje">' + mensaje + '</span>' +
             '<button class="btn-cerrar" onclick="document.getElementById(\'recordatorio-container\').innerHTML=\'\'">✕</button>' +
             '</div>';
-    } else {
-        // Mostrar solo si hay recordatorio activo
-        if (container.innerHTML.includes('recordatorio')) {
-            // Mantener si ya estaba visible
-        }
     }
 }
-
-// ============================================
-// FUNCIONES DE BACKUP
-// ============================================
-window.exportarDatos = function() {
-    var datos = {
-        inventario: window.datos.inventario,
-        promociones: window.datos.promociones,
-        caducidades: window.datos.caducidades,
-        ciclicos: window.datos.ciclicos,
-        aleatorios: window.datos.aleatorios,
-        fechaExportacion: new Date().toISOString()
-    };
-    var blob = new Blob([JSON.stringify(datos, null, 2)], {type: 'application/json'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'neto_backup_' + new Date().toISOString().slice(0,10) + '.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    window.mostrarToast('📥 Backup exportado', '📥');
-};
-
-window.importarDatos = function() {
-    var input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json';
-    input.onchange = function(e) {
-        var file = e.target.files[0];
-        if (file) {
-            var reader = new FileReader();
-            reader.onload = function(ev) {
-                try {
-                    var datos = JSON.parse(ev.target.result);
-                    if (datos.inventario) window.datos.inventario = datos.inventario;
-                    if (datos.promociones) window.datos.promociones = datos.promociones;
-                    if (datos.caducidades) window.datos.caducidades = datos.caducidades;
-                    if (datos.ciclicos) window.datos.ciclicos = datos.ciclicos;
-                    if (datos.aleatorios) window.datos.aleatorios = datos.aleatorios;
-                    window.Storage.set('inventario', window.datos.inventario);
-                    window.Storage.set('promociones', window.datos.promociones);
-                    window.Storage.set('caducidades', window.datos.caducidades);
-                    window.Storage.set('ciclicos', window.datos.ciclicos);
-                    window.Storage.set('aleatorios', window.datos.aleatorios);
-                    window.renderizarInventario();
-                    window.renderizarPromociones();
-                    window.renderizarCaducidades();
-                    window.renderizarCiclicos();
-                    window.renderizarAleatorios();
-                    window.actualizarVisual();
-                    window.actualizarBadges();
-                    window.mostrarToast('✅ Datos importados', '✅');
-                } catch (error) {
-                    window.mostrarToast('❌ Archivo inválido', '❌');
-                }
-            };
-            reader.readAsText(file);
-        }
-    };
-    input.click();
-};
-
-window.limpiarTodosLosDatos = function() {
-    if (confirm('⚠️ ¿Eliminar TODOS los datos?') && confirm('⚠️ Confirmación final:')) {
-        window.datos.inventario = [];
-        window.datos.promociones = [];
-        window.datos.caducidades = [];
-        window.datos.ciclicos = [];
-        window.datos.aleatorios = [];
-        window.Storage.set('inventario', []);
-        window.Storage.set('promociones', []);
-        window.Storage.set('caducidades', []);
-        window.Storage.set('ciclicos', []);
-        window.Storage.set('aleatorios', []);
-        window.renderizarInventario();
-        window.renderizarPromociones();
-        window.renderizarCaducidades();
-        window.renderizarCiclicos();
-        window.renderizarAleatorios();
-        window.actualizarVisual();
-        window.actualizarBadges();
-        window.mostrarToast('🗑️ Todos los datos eliminados', '🗑️');
-    }
-};
-
-// ============================================
-// ACTUALIZACIÓN DE BADGES
-// ============================================
-window.actualizarBadges = function() {
-    document.getElementById('badge-promo').textContent = (window.datos.promociones || []).length;
-    document.getElementById('badge-cad').textContent = (window.datos.caducidades || []).length;
-    document.getElementById('badge-inv').textContent = (window.datos.inventario || []).length;
-};
 
 // ============================================
 // INSTALACIÓN DE APP
@@ -2660,7 +2793,6 @@ window.initApp = function() {
     window.actualizarBadges();
     window.actualizarVisual();
     window.showScreen('home');
-    // Verificar recordatorios cada minuto
     setInterval(verificarRecordatorios, 60000);
     verificarRecordatorios();
     console.log('✅ App inicializada correctamente');
